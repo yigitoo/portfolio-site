@@ -1,11 +1,11 @@
 "use client";
 import clsx from "clsx";
-import { AnimatePresence } from "motion/react";
+import { animate, AnimatePresence, useMotionValue, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { CONTACT_LABEL } from "@/data/site";
 import { middle, useTravel } from "./Flood";
-import { bar, cover, item, mark, Menu, MenuLabel, pill, type Circle } from "./Menu";
+import { bar, burger, cover, Lines, mark, Menu, pill, SPRING, toggle, type Circle } from "./Menu";
 import { getLenis } from "./SmoothScroll";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -20,6 +20,11 @@ export function Nav() {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   const open = openOn === pathname;
+  // İki çizginin hali tek yerde durur: sayfadaki düğme ve menüdeki kopyası hep aynı karede
+  const cross = useMotionValue(0);
+  const lean = useMotionValue(0);
+  const reduce = useReducedMotion();
+  const onLean = (on: boolean) => reduce || animate(lean, on ? 1 : 0, SPRING);
 
   const measure = () => setCircle(cover(middle(trigger.current!)));
   const show = () => {
@@ -59,7 +64,14 @@ export function Nav() {
     };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const travel = (target: "#iletisim" | "") => (e: MouseEvent<HTMLAnchorElement>) =>
+  useEffect(() => {
+    if (reduce) cross.jump(open ? 1 : 0);
+    else animate(cross, open ? 1 : 0, SPRING);
+  }, [open, reduce, cross]);
+  // Menü geçiş perdesinin altında kapandıysa çizgiler de orada yerine döner
+  useEffect(() => cross.jump(0), [pathname, round, cross]);
+
+  const travel = (target: string) => (e: MouseEvent<HTMLAnchorElement>) =>
     go(e, target, {
       cover: open,
       onCovered: () => {
@@ -74,27 +86,27 @@ export function Nav() {
         {/* Kâğıt zeminli bölümlerde yazılar şeridin altından geçerken adla çakışmaz */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-paper from-75% to-transparent transition-opacity duration-200 [[data-panel-ink]_&]:opacity-0" />
         <nav aria-label="Ana menü" className={clsx(bar, "relative")}>
-          <a
-            href="/"
-            onClick={travel("")}
-            aria-label="Yiğit Gümüş, ana sayfa"
-            className={clsx(mark, "text-(--nav-ink-start,var(--ink)) transition-colors duration-200")}
-          >
-            yiğit gümüş
-          </a>
-          <div className="flex items-center text-(--nav-ink-end,var(--ink)) transition-colors duration-200">
-            <ThemeToggle className="flex size-11 cursor-pointer items-center justify-center transition-transform duration-200 active:scale-90" />
+          <div className="flex items-center text-(--nav-ink-start,var(--ink)) transition-colors duration-200">
             <button
               ref={trigger}
               type="button"
               onClick={show}
+              onPointerEnter={(e) => e.pointerType === "mouse" && onLean(true)}
+              onPointerLeave={() => onLean(false)}
+              aria-label="Menüyü aç"
               aria-haspopup="dialog"
               aria-expanded={open}
-              aria-controls={open ? "proje-menusu" : undefined}
-              className={clsx(item, "cursor-pointer decoration-2 underline-offset-[6px] hover:underline")}
+              aria-controls={open ? "site-menusu" : undefined}
+              className={burger}
             >
-              <MenuLabel />
+              <Lines cross={cross} lean={lean} />
             </button>
+            <a href="/" onClick={travel("")} aria-label="Yiğit Gümüş, ana sayfa" className={mark}>
+              yiğit gümüş
+            </a>
+          </div>
+          <div className="flex items-center text-(--nav-ink-end,var(--ink)) transition-colors duration-200">
+            <ThemeToggle className={toggle} />
             <a href="/#iletisim" onClick={travel("#iletisim")} className={pill}>
               {CONTACT_LABEL}
             </a>
@@ -102,7 +114,7 @@ export function Nav() {
         </nav>
       </header>
       <AnimatePresence key={`${pathname}-${round}`} custom={circle}>
-        {open && <Menu key="menu" ref={dialog} circle={circle} pathname={pathname} onClose={close} onHome={travel("")} onContact={travel("#iletisim")} />}
+        {open && <Menu key="menu" ref={dialog} circle={circle} pathname={pathname} cross={cross} lean={lean} onLean={onLean} onClose={close} travel={travel} />}
       </AnimatePresence>
     </>
   );

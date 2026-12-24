@@ -15,6 +15,15 @@ function applyTheme() {
   }
 }
 
+export function ThemeIcon() {
+  return (
+    <>
+      <Moon aria-hidden weight="bold" className="size-5 [[data-theme=dark]_&]:hidden" />
+      <Sun aria-hidden weight="bold" className="hidden size-5 [[data-theme=dark]_&]:block" />
+    </>
+  );
+}
+
 /** Yeni tema düğmenin ortasından açılan bir daireyle gelir. */
 export function ThemeToggle({ className }: { className?: string }) {
   const toggle = (e: MouseEvent<HTMLButtonElement>) => {
@@ -47,8 +56,7 @@ export function ThemeToggle({ className }: { className?: string }) {
 
   return (
     <button type="button" onClick={toggle} aria-label="Açık ve koyu tema arasında geçiş yap" className={className}>
-      <Moon aria-hidden weight="bold" className="size-5 [[data-theme=dark]_&]:hidden" />
-      <Sun aria-hidden weight="bold" className="hidden size-5 [[data-theme=dark]_&]:block" />
+      <ThemeIcon />
     </button>
   );
 }

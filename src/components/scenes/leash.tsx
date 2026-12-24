@@ -3,119 +3,64 @@ import { useImperativeHandle, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import type { SceneProps } from "./types";
 
-/** Patinin üç parmağı. origin: halkanın pedi gören noktası; halka oradan doğar ve çizilmeye oradan başlar. */
-const TOES = [
-  { cx: 475, cy: 265, from: 90 },
-  { cx: 683, cy: 383, from: 135 },
-  { cx: 743, cy: 622, from: 180 },
-].map((t) => {
-  const a = (t.from * Math.PI) / 180;
-  return { ...t, origin: `${t.cx + 60 * Math.cos(a)} ${t.cy + 60 * Math.sin(a)}` };
-});
+// Kaynak: public/logos/leash.svg
+const MARK = "C395.1 675.1 546.2 515.5 583.7 404.6C615.2 315.5 594.5 232.7 515.2 236.1C435.7 239.2 400.9 325.3 417.9 427.2C429.7 500.4 513.1 744 684 744";
+// Harfin başına (214,742) aynı teğetle bağlanan gevşek ip. En geniş ekranda da sol kenarın dışından başlar.
+const LEAD = `M-2856 748${"c150 0 150 64 300 64c150 0 150 -64 300 -64".repeat(4)}c150 0 150 64 300 64C-30 812 94 786.4 214 742`;
+/** LEAD'in uzunluğu: logo ipin bu noktasında başlar */
+const LEAD_LENGTH = 3163.5;
+const VIEW = { x: 162, width: 710 };
+/** Yuvarlak ucun yarıçapı ve küçük bir pay */
+const CAP = 64;
 
-/** Pedin başlangıç noktasına (310,442) yatay teğetle varan gevşek ip. Geniş ekranlar için sola doğru uzun tutulur. */
-const TAIL =
-  "M-2690 442C-2440 442 -2440 520 -2190 520S-1940 442 -1690 442S-1440 520 -1190 520S-940 442 -690 442S-440 520 -190 520S60 442 310 442";
-// DrawSVG fonksiyon değeri kabul eder ama tipi bilmez; refresh'te yeniden ölçülmesi için gerekir
-const live = (value: () => string) => value as unknown as string;
-/** leash.svg'nin viewBox'ı */
-const VIEW = { x: 170, y: 179, w: 659, h: 650 };
+const lead = gsap.parseEase("sine.out");
+const follow = gsap.parseEase("sine.inOut");
+const progress = (from: number, to: number, time: number) => gsap.utils.clamp(0, 1, (time - from) / (to - from));
 
 export function LeashScene({ ref }: SceneProps) {
-  const svg = useRef<SVGSVGElement>(null);
-  const tail = useRef<SVGPathElement>(null);
-  const pad = useRef<SVGPathElement>(null);
-  const toes = useRef<(SVGCircleElement | null)[]>([]);
-  const portal = useRef<SVGCircleElement>(null);
+  const line = useRef<SVGPathElement>(null);
+  const dot = useRef<SVGCircleElement>(null);
 
   useImperativeHandle(ref, () => ({
-    portal: () => portal.current,
+    portal: () => dot.current,
     enter: () => {
-      const end = tail.current!.getTotalLength();
-      // İpin ekranın sol kenarına denk gelen yeri (svg birimi); yeniden ölçülebilsin diye fonksiyon
-      const edge = () => {
-        const box = svg.current!.getBoundingClientRect();
-        return Math.max(0, end - (310 - VIEW.x + (box.left / box.width) * VIEW.w) * 1.015);
+      const path = line.current!;
+      const box = path.ownerSVGElement!.getBoundingClientRect();
+      const left = VIEW.x - (box.left / box.width) * VIEW.width - CAP;
+      // İpin ekranın hemen dışında kalan noktası; ip soldan sağa hep ilerlediği için ikiye bölerek bulunur
+      let edge = 0;
+      for (let step = LEAD_LENGTH / 2; step > 0.5; step /= 2) if (path.getPointAtLength(edge + step).x < left) edge += step;
+      const end = path.getTotalLength();
+
+      // Öndeki uç harfi tek çizgide yazar, arkadaki uç ipi harfin başına kadar toplar.
+      // İkisi farklı hızda yürüdüğü için kesik çizgi tek bir ilerlemeden hesaplanır.
+      let walked = 0;
+      const rope = {
+        get walked() {
+          return walked;
+        },
+        set walked(time: number) {
+          walked = time;
+          const head = gsap.utils.interpolate(edge + 1, end, lead(progress(0, 0.68, time)));
+          const tail = gsap.utils.interpolate(edge, LEAD_LENGTH, follow(progress(0.34, 0.76, time)));
+          path.style.strokeDasharray = `${head - tail} ${end}`;
+          path.style.strokeDashoffset = `${-tail}`;
+        },
       };
-
-      // Kuyruk sabit hızla gelir, ped aynı hızdan yavaşlayarak kapanır (power1.out ortalama hızın iki katıyla başlar),
-      // böylece iki yol tek ip gibi okunur.
-      const WALK = 0.5;
-      const visible = end - edge();
-      const tailTime = (WALK * visible) / (visible + 2 * pad.current!.getTotalLength());
-      const tl = gsap
+      return gsap
         .timeline()
-        .set(tail.current, { autoAlpha: 1 }, 0)
-        // Yuvarlak uç ilk karede ekranın hemen dışında bekler: açılışın düz renginden dikişsiz devralınır
-        .fromTo(
-          tail.current,
-          { drawSVG: live(() => `${edge() - 46} ${edge() - 45}`) },
-          { drawSVG: live(() => `${edge()} ${end}`), duration: tailTime, ease: "none" },
-          0,
-        )
-        // Sıfır uzunluktaki yuvarlak uç, ip varmadan nokta olarak görünmesin
-        .fromTo(pad.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.001 }, tailTime - 0.001)
-        .fromTo(pad.current, { drawSVG: "0% 0%" }, { drawSVG: "0% 100%", duration: WALK - tailTime, ease: "power1.out" }, tailTime);
-
-      // Her adımda bir halka basar, ip aynı anda üçte bir çekilir
-      const STEP = 0.14;
-      const slack = (n: number) => live(() => `${edge() + ((end - edge()) * n) / TOES.length} ${end}`);
-      TOES.forEach((toe, i) => {
-        const at = 0.46 + i * STEP;
-        const ring = toes.current[i];
-        const start = (toe.from / 360) * 100;
-        tl.fromTo(ring, { scale: 0, svgOrigin: toe.origin }, { scale: 1, svgOrigin: toe.origin, duration: 0.2, ease: "land" }, at)
-          .fromTo(
-            ring,
-            { drawSVG: `${start}% ${start}%` },
-            { drawSVG: `${start}% ${start + 100}%`, duration: 0.2, ease: "power2.inOut" },
-            at,
-          )
-          .fromTo(
-            tail.current,
-            { drawSVG: slack(i) },
-            { drawSVG: slack(i + 1), duration: STEP, ease: "sine.inOut", immediateRender: false },
-            at + 0.05,
-          );
-      });
-      // Son kare: yalnızca özgün logo (kesik çizgi artığı da yok), kalan pay hareketsiz
-      tl.set(tail.current, { autoAlpha: 0 }, 0.94)
-        .set([pad.current, ...toes.current], { strokeDasharray: "none", strokeDashoffset: 0 }, 0.94)
+        .fromTo(rope, { walked: 0 }, { walked: 0.76, duration: 0.76, ease: "none" }, 0)
+        .fromTo(dot.current, { y: -330 }, { y: 0, duration: 0.24, ease: "land" }, 0.72)
+        .fromTo(dot.current, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.1, ease: "power2.out" }, 0.72)
         .set({}, {}, 1);
-      return tl;
     },
   }));
 
   return (
-    <svg
-      ref={svg}
-      aria-hidden
-      viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
-      className="h-auto w-[min(42svh,76vw)] overflow-visible"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={52}
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    >
-      <path ref={tail} d={TAIL} className="invisible" />
-      <path
-        ref={pad}
-        d="M310 442H415A149 149 0 0 1 564 591V697A103 103 0 0 1 362 728C348 684 322 660 282 646A103 103 0 0 1 310 442Z"
-      />
-      {TOES.map((t, i) => (
-        <circle
-          key={i}
-          ref={(el) => {
-            toes.current[i] = el;
-          }}
-          cx={t.cx}
-          cy={t.cy}
-          r={60}
-        />
-      ))}
-      {/* Orta parmağın içi: sıradaki rengin doğduğu yer */}
-      <circle ref={portal} cx={683} cy={383} r={34} stroke="none" />
+    <svg aria-hidden viewBox="162 184 710 612" className="h-auto w-[min(46.4svh,70vw)] overflow-visible" fill="none" stroke="#fff" strokeWidth={104} strokeLinecap="round">
+      {/* Kesik çizgi, hareket yokken de yalnızca logoyu gösterir */}
+      <path ref={line} d={LEAD + MARK} strokeDasharray={5000} strokeDashoffset={-LEAD_LENGTH} />
+      <circle ref={dot} cx={812} cy={706} r={60} fill="#fff" stroke="none" />
     </svg>
   );
 }

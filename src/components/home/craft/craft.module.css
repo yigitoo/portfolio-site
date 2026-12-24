@@ -70,18 +70,19 @@
 }
 .tools {
   display: flex;
+  align-items: center;
   gap: 1.5rem;
   margin-top: 1.125rem;
 }
 .tools svg {
-  width: clamp(1.75rem, 1.25rem + 1.1cqi, 2.25rem);
-  height: auto;
+  width: auto;
+  height: clamp(2rem, 1.25rem + 1.1cqi, 2.5rem);
 }
 
 /* Yatay ekran: ayrıntı kelimenin sağında */
 @media (min-width: 640px) and (orientation: landscape) {
   .stack {
-    --chrome: clamp(9rem, 24svh, 13rem);
+    --chrome: clamp(10.5rem, 24svh, 13rem);
     --size: min(12.6cqi, calc((100svh - var(--chrome)) / 4.16));
   }
   .row {
@@ -101,8 +102,15 @@
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /*
+   * Yukarı çekilir ki panel, sahnenin son deliği açılmaya başladığı anda altında sabit beklesin.
+   * Sahnenin eksi alt boşluğuyla toplanmaz: iki komşu boşluktan yalnızca büyük olan (bu) geçerlidir.
+   * Çapa, deliğin tamamen açıldığı ilk durağa iner.
+   */
   .section {
-    height: 330svh;
+    height: calc((var(--length) + 100) * 1svh);
+    margin-top: calc(-100lvh - var(--hole) * 1svh);
+    scroll-margin-top: calc((var(--hole) + var(--first) / 2) * -1svh);
   }
   .panel {
     position: sticky;
@@ -111,8 +119,8 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding-block: clamp(3.25rem, 9svh, 4.5rem) 1.5rem;
-    overflow: clip;
+    padding-block: 5rem 1.5rem;
+    overflow-x: clip;
   }
   .stack {
     --room: clamp(11.25rem, 25cqi, 15rem);
@@ -156,28 +164,20 @@
       height: auto;
       clip-path: none;
     }
+  }
 
-    /* Fare: bölüm sabitlenmez, satırı imleç seçer. Kapalı satırların logoları soluk durur. */
-    @media (hover: hover) and (pointer: fine) {
-      .section {
-        height: auto;
-      }
-      .panel {
-        position: relative;
-        height: auto;
-        min-height: 100svh;
-      }
-      .detail {
-        opacity: 1;
-      }
-      .line {
-        opacity: clamp(0, var(--open) * 2.5 - 1.5, 1);
-        transform: translateY(calc((1 - var(--open)) * 0.75rem));
-      }
-      .tools {
-        opacity: calc(0.5 + 0.5 * var(--open));
-        transform: translateY(calc((1 - var(--open)) * -2.4rem));
-      }
+  /* Yükseklik yetiyorsa kapalı satırların logoları da soluk durur */
+  @media (min-width: 640px) and (min-height: 540px) and (orientation: landscape) {
+    .detail {
+      opacity: 1;
+    }
+    .line {
+      opacity: clamp(0, var(--open) * 2.5 - 1.5, 1);
+      transform: translateY(calc((1 - var(--open)) * 0.75rem));
+    }
+    .tools {
+      opacity: calc(0.5 + 0.5 * var(--open));
+      transform: translateY(calc((1 - var(--open)) * -2.4rem));
     }
   }
 }
