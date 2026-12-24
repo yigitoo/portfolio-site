@@ -31,7 +31,7 @@ export const projects: Project[] = [
     role: "Takım lideri, backend ve deployment, Android",
     body: [
       "Leash, köpeğiyle yürüyüşe çıkanları bir araya getiren bir mobil uygulama. Üç kişilik bir ekiple geliştiriyoruz.",
-      "Ekibe liderlik ediyorum. Sunucu tarafını Go ve PostgreSQL ile yazıyor, yayına alma sürecini yürütüyor ve Android uygulamasını Kotlin ile Jetpack Compose üzerinde geliştiriyorum.",
+      "Sunucu tarafını Go ve PostgreSQL ile yazıyor, yayına alma sürecini yürütüyor ve Android uygulamasını Kotlin ile Jetpack Compose üzerinde geliştiriyoruz.",
       "Uygulama henüz geliştirme aşamasında.",
     ],
     color: "#FF4F2E",
@@ -111,7 +111,7 @@ export const projects: Project[] = [
     role: "Web platformu",
     body: [
       "Mentiqo, yapay zekâ destekli kitap özetlerini üç farklı seviyede okumaya ve dinlemeye açan bir uygulama. Türkçe ve İngilizce, iPhone ve Android'de.",
-      "Web platformunu sıfırdan geliştirdim.",
+      "Web platformunu sıfırdan geliştirdik.",
     ],
     credits: [{ name: "Hüseyin Özdamar", role: "Ürün tasarımı", href: "https://nowon.wtf" }],
     color: "#F3E6F4",

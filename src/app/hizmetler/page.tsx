@@ -11,8 +11,9 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <main>
-      <Temperatures />
-      <NextPage href="/iletisim" title="İletişim" line="Hangisine ihtiyacın olduğunu bilmiyorsan da olur. Anlat, birlikte bulalım." color="var(--paper-2)" ink="var(--ink)" flood="var(--paper)" />
+      <Temperatures>
+        <NextPage href="/iletisim" title="İletişim" line="Hangisine ihtiyacın olduğunu bilmiyorsan da olur. Anlat, birlikte bulalım." color="var(--paper-2)" ink="var(--ink)" flood="var(--paper)" />
+      </Temperatures>
     </main>
   );
 }

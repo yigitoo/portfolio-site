@@ -15,8 +15,10 @@ export function copyMark(panel: HTMLElement) {
 const ratio = (value: number) => ({ "--ratio": value }) as CSSProperties;
 const tilesOf = ({ slug, shots }: Project): Tile[] => (moodboards[slug] ?? shots ?? []).slice(0, 2);
 
+const firstSentence = (text: string) => text.match(/^.*?\.(?=\s|$)/)?.[0] ?? text;
+
 /**
- * Pano sola çekildikçe sağdan gelen açılış: önce projenin görselleri, sonra proje sayfasının başı.
+ * Pano sola çekildikçe sağdan gelen açılış: önce projenin görselleri (yoksa ilk cümlesi), sonra proje sayfasının başı.
  * Zemini yoktur, panonunkinde yürür; logo, ad ve cümle components/case/Poster ile aynı yerdedir.
  */
 export function Sheet({ project }: { project: Project }) {
@@ -29,11 +31,8 @@ export function Sheet({ project }: { project: Project }) {
             <Image src={src} alt="" fill sizes="(min-width: 768px) 46vw, 78vw" draggable={false} />
           </div>
         ))}
-        {tiles.length === 0 && (
-          <div className={`${css.tile} flex items-end p-6 md:p-10`} style={{ background: project.ink, color: project.color, ...ratio(0.8) }}>
-            <p className="display text-[clamp(2.25rem,min(11vw,11svh),6rem)]">{project.name}</p>
-          </div>
-        )}
+        {/* Görseli olmayan proje yolda kendini anlatır */}
+        {tiles.length === 0 && <p className={`${css.words} display`}>{firstSentence(project.body[0])}</p>}
       </div>
       <div className={css.landing}>
         <div data-mark className="absolute inset-0 grid place-items-center pb-[8svh]" />

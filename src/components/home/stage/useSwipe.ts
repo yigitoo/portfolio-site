@@ -12,6 +12,8 @@ const SLOP = 8;
 const STRETCH = 28;
 /** Bu süre tekerlek olayı gelmezse el çekilmiş sayılır */
 const QUIET = 0.18;
+/** Ziyaret boyunca bir kez: proje sayfasından dönünce yinelenmez */
+let taught = false;
 const SOFT = { type: "spring", bounce: 0 } as const;
 
 const clamp01 = gsap.utils.clamp(0, 1);
@@ -70,7 +72,7 @@ export function useSwipe(section: RefObject<HTMLElement | null>, resting: RefObj
         animate(pulled, 0, { ...SOFT, visualDuration: 0.4 });
         animate(reach, 0, { ...SOFT, visualDuration: 0.35 });
       };
-      const finish = (byHand: boolean) => {
+      const finish = () => {
         leaving = true;
         const end = panels[active].querySelector<HTMLElement>("[data-sheet]")!.getBoundingClientRect().width;
         const done = () => {
@@ -82,15 +84,20 @@ export function useSwipe(section: RefObject<HTMLElement | null>, resting: RefObj
           reach.jump(0);
           leaving = false;
         };
+        // Tek eğri: elin bıraktığı hızla başlar, tıklamada durgundan kalkar; yol uzadıkça süre de uzar
+        const left = end - pulled.get();
+        const duration = 0.75 + (0.3 * left) / frame.offsetWidth;
+        const slope = gsap.utils.clamp(0, 2.4, (pulled.getVelocity() * duration) / left);
         animate(pulled, end, {
-          ...(byHand ? { ...SOFT, visualDuration: 0.7, restDelta: 0.5, restSpeed: 20 } : { duration: 1.15, ease: [0.5, 0, 0.16, 1] as const }),
+          duration,
+          ease: [0.4, 0.4 * slope, 0.3, 1],
           onComplete: done,
         });
       };
       const release = () => {
         const d = pulled.get();
-        if (d > threshold() || (d > 24 && pulled.getVelocity() > 500)) finish(true);
-        else if (reach.get() > STRETCH * 0.6) finish(false);
+        if (d > threshold() || (d > 24 && pulled.getVelocity() > 500)) finish();
+        else if (reach.get() > STRETCH * 0.6) finish();
         else back();
       };
 
@@ -98,7 +105,7 @@ export function useSwipe(section: RefObject<HTMLElement | null>, resting: RefObj
         if (leaving) return true;
         if (resting.current() !== i) return false;
         grab(i);
-        finish(false);
+        finish();
         return true;
       };
 
@@ -195,12 +202,11 @@ export function useSwipe(section: RefObject<HTMLElement | null>, resting: RefObj
         if (to > threshold()) {
           wheeling = false;
           spent = true;
-          finish(true);
+          finish();
         }
       };
 
       // Çekilebildiğini bir kez, okun küçük bir hamlesiyle anlatır
-      let taught = false;
       const teach = gsap
         .delayedCall(0.7, () => {
           const i = resting.current();

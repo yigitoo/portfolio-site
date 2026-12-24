@@ -14,3 +14,6 @@
 @media (hover: hover) {
   .panel:hover .arrow { transform: translateX(0.08em); }
 }
+@media (max-height: 500px) {
+  .panel { padding-top: 2.5rem; }
+}

@@ -11,7 +11,7 @@ export const site = {
   intro: "Fikirleri ürüne, ürünleri markaya çeviren stüdyo.",
   manifesto:
     "Küçük ekiplerle büyük fikirlerin peşinden gidiyoruz. Ürünü tasarlıyor, sunucusundan uygulamasına kadar yazıyor, yayına alıyoruz. Bir iş masaya geldiğinde ilk sorumuz aynı: bunu kullanacak kişi ne hissedecek? Cevabı bulunca başlıyoruz.",
-  contact: "https://yigitgumus.tr/contact",
+  contact: "/iletisim",
   links: [
     { label: "GitHub", href: "https://github.com/yigitoo" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/-yigitgumus/" },
@@ -39,7 +39,7 @@ export const services = [
 ] as const;
 
 /** Sayfa genelinde tek etiket: iletişim niyeti her yerde bu metinle geçer. */
-export const CONTACT_LABEL = "Bana yaz";
+export const CONTACT_LABEL = "Bize yaz";
 
 /** globals.css'teki varsayılan (koyu) tema renkleri. CSS değişkeni okunamayan yerler için: simgeler, paylaşım görseli, manifest. */
 export const palette = { paper: "#17021c", ink: "#f3eef6", dot: "#ff1700" } as const;

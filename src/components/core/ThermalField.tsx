@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 
@@ -22,8 +22,8 @@ vec3 heat(float t){
   c = mix(c, vec3(.169,.224,.949), smoothstep(.15,.38,t));
   c = mix(c, vec3(.480,.100,.620), smoothstep(.36,.54,t));
   c = mix(c, vec3(1.00,.090,.040), smoothstep(.52,.74,t));
-  c = mix(c, vec3(.992,.416,.008), smoothstep(.72,.88,t));
-  return mix(c, vec3(.996,.820,.004), smoothstep(.88,1.0,t));
+  c = mix(c, vec3(.992,.300,.010), smoothstep(.72,.88,t));
+  return mix(c, vec3(1.00,.420,.015), smoothstep(.88,1.0,t));
 }
 
 void main(){
@@ -36,6 +36,9 @@ void main(){
   vec2 d = (uv - touch.xy) * vec2(size.x/size.y, 1.);
   t += touch.z * .22 * exp(-dot(d,d)*9.);
   vec3 c = heat(clamp(t, 0., 1.)) * dim;
+  // Işıklılık tavanı: açık yazı (#f3eef6) alanın her anında en az 4.5:1 okunur
+  float lum = dot(pow(c, vec3(2.2)), vec3(.2126, .7152, .0722));
+  c *= pow(min(1., .14 / max(lum, .001)), .4545);
   // Bantlaşmayı kıran ince tane
   c += (hash(gl_FragCoord.xy) - .5) / 110.;
   gl_FragColor = vec4(c, 1.);
@@ -43,14 +46,16 @@ void main(){
 
 type Props = {
   className?: string;
-  /** Sıcaklık aralığı, 0 soğuk mürdüm, 1 sarı */
+  /** Sıcaklık aralığı, 0 soğuk mürdüm, 1 kızgın turuncu */
   range?: [number, number];
-  /** Parlaklık. Üstünde açık renk yazı varsa 0.62'yi geçmemeli (AA). */
+  /** Kaydırmayla değişen aralık: verilirse her karede okunur, renk ona yumuşakça yaklaşır */
+  live?: RefObject<readonly [number, number]>;
+  /** Parlaklık. Açık yazının okunurluğunu gölgelendirici ayrıca güvenceye alır. */
   dim?: number;
 };
 
 /** Canlı ısı alanı: portrenin renklerinde çok yavaş akar, imlecin geçtiği yer ısınıp soğur. Konumlu bir kutunun içine arka plan olarak konur. */
-export function ThermalField({ className, range = [0.1, 0.82], dim = 0.62 }: Props) {
+export function ThermalField({ className, range = [0.1, 0.82], live, dim = 0.92 }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [cold, hot] = range;
 
@@ -75,12 +80,12 @@ export function ThermalField({ className, range = [0.1, 0.82], dim = 0.62 }: Pro
     gl.enableVertexAttribArray(corner);
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
     const u = (name: string) => gl.getUniformLocation(program, name);
-    const uniforms = { size: u("size"), time: u("time"), touch: u("touch") };
-    gl.uniform2f(u("range"), cold, hot);
+    const uniforms = { size: u("size"), time: u("time"), touch: u("touch"), range: u("range") };
     gl.uniform1f(u("dim"), dim);
 
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const touch = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, warmth: 0, target: 0 };
+    const now = live ? [...live.current] : [cold, hot];
     let time = 4;
     let last = 0;
     let frame = 0;
@@ -89,16 +94,18 @@ export function ThermalField({ className, range = [0.1, 0.82], dim = 0.62 }: Pro
     const draw = () => {
       gl.uniform2f(uniforms.size, canvas.width, canvas.height);
       gl.uniform1f(uniforms.time, time);
+      gl.uniform2f(uniforms.range, now[0], now[1]);
       gl.uniform3f(uniforms.touch, touch.x, touch.y, touch.warmth);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
+    const tick = (ms: number) => {
+      const dt = Math.min((ms - last) / 1000, 0.05);
+      last = ms;
       time += dt * 0.045;
       touch.x += (touch.tx - touch.x) * (1 - Math.exp(-dt * 4));
       touch.y += (touch.ty - touch.y) * (1 - Math.exp(-dt * 4));
       touch.warmth += (touch.target - touch.warmth) * (1 - Math.exp(-dt * 1.6));
+      if (live) live.current.forEach((v, i) => (now[i] += (v - now[i]) * (1 - Math.exp(-dt * 5))));
       draw();
       frame = requestAnimationFrame(tick);
     };
@@ -151,7 +158,7 @@ export function ThermalField({ className, range = [0.1, 0.82], dim = 0.62 }: Pro
       window.removeEventListener("pointerup", cool);
       window.removeEventListener("pointercancel", cool);
     };
-  }, [cold, hot, dim]);
+  }, [cold, hot, dim, live]);
 
   // WebGL yoksa aynı renklerde durağan degrade görünür
   return (

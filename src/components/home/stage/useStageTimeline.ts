@@ -54,7 +54,14 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(REDUCED, () => scenes.forEach((s) => s.current?.enter().progress(1)));
+      mm.add(REDUCED, () => {
+        scenes.forEach((s) => s.current?.enter().progress(1));
+        // Alt alta duran eşit boydaki panolar şeridin altından geçerken menü onların yazı rengini alır
+        const tint = ({ progress }: ScrollTrigger) =>
+          setNavInk(progress > 0 && progress < 1 ? projects[Math.floor(progress * projects.length)].ink : null);
+        ScrollTrigger.create({ trigger: section.current, start: "top 36px", end: "bottom 36px", onUpdate: tint, onRefresh: tint });
+        return () => setNavInk(null);
+      });
 
       mm.add(MOTION_OK, () => {
         const root = section.current!;
