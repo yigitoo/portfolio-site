@@ -2,7 +2,7 @@
 import { ArrowUpRight } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useRef } from "react";
-import { founder, site } from "@/data/site";
+import { about, site } from "@/data/site";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import s from "./portrait.module.css";
 
@@ -55,7 +55,7 @@ export function Portrait() {
         <p className={s.lead}>Küçük kalmayı seviyoruz. Tasarımı yapan da kodu yazan da aynı masada oturur, fikir elden ele geçerken soğumaz.</p>
         <div>
           <h2 className={`display ${s.name}`}>{site.name}</h2>
-          <p className={s.founder}>{founder}</p>
+          <p className={s.about}>{about}</p>
           <ul className={s.links}>
             {site.links.map(({ label, href }) => (
               <li key={label}>

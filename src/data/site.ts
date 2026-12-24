@@ -6,9 +6,9 @@ export const site = {
   url,
   brand: "yigito",
   name: "Yiğit Gümüş",
-  title: "yigito | Ürün, marka ve yazılım stüdyosu",
-  description: "yigito, Yiğit Gümüş'ün stüdyosu. Leash, We Bang Hard, Axion, Feasm, Mentiqo ve diğer işler.",
-  intro: "Fikirleri ürüne, ürünleri markaya çeviren stüdyo.",
+  title: "yigito | Ürün, marka ve yazılım",
+  description: "Yiğit Gümüş'ün işleri: Leash, We Bang Hard, Axion, Feasm, Mentiqo ve diğerleri.",
+  intro: "Fikirleri ürüne, ürünleri markaya çeviriyoruz.",
   manifesto:
     "Küçük ekiplerle büyük fikirlerin peşinden gidiyoruz. Ürünü tasarlıyor, sunucusundan uygulamasına kadar yazıyor, yayına alıyoruz. Bir iş masaya geldiğinde ilk sorumuz aynı: bunu kullanacak kişi ne hissedecek? Cevabı bulunca başlıyoruz.",
   contact: "/iletisim",
@@ -22,13 +22,13 @@ export const site = {
 export const pages = [
   { label: "Projeler", href: "/projeler" },
   { label: "Hizmetler", href: "/hizmetler" },
-  { label: "Stüdyo", href: "/studyo" },
+  { label: "Hakkında", href: "/hakkinda" },
   { label: "İletişim", href: "/iletisim" },
 ] as const;
 
-/** Stüdyo sayfası */
-export const founder =
-  "yigito'yu Yiğit Gümüş kurdu. InfPay'in kurucu ortağı, Leash'in takım lideri. Yıldız Teknik Üniversitesi'nde ekonomi okuyor, geri kalan zamanda ürün yapıyor.";
+/** Hakkında sayfası */
+export const about =
+  "yigito, Yiğit Gümüş'ün kullandığı ad. InfPay'in kurucu ortağı, Leash'in takım lideri. Yıldız Teknik Üniversitesi'nde ekonomi okuyor, geri kalan zamanda ürün yapıyor.";
 
 export const services = [
   { name: "Ürün", line: "Fikri konuşur, kapsamı birlikte daraltır, ilk sürümü çıkarırız.", items: ["Ürün tasarımı", "UI/UX", "Prototip"] },
@@ -50,8 +50,7 @@ export const personJsonLd = {
   "@type": "Person",
   name: site.name,
   url: site.url,
-  description: founder,
-  jobTitle: "Kurucu",
+  description: about,
   worksFor: { "@type": "Organization", name: "InfPay" },
   affiliation: { "@type": "CollegeOrUniversity", name: "Yıldız Teknik Üniversitesi" },
   sameAs: site.links.map((link) => link.href),

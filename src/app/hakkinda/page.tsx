@@ -6,11 +6,11 @@ import { Steps } from "@/components/studio/Steps";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: { absolute: `Stüdyo | ${site.brand}` },
-  description: "yigito, Yiğit Gümüş'ün kurduğu ürün, marka ve yazılım stüdyosu. Kim olduğumuz ve nasıl çalıştığımız.",
+  title: { absolute: `Hakkında | ${site.brand}` },
+  description: "Yiğit Gümüş kim, işler nasıl yapılıyor.",
 };
 
-export default function StudioPage() {
+export default function AboutPage() {
   return (
     <main>
       <Portrait />
