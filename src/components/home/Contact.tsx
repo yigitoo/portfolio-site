@@ -5,8 +5,8 @@ import { CONTACT_LABEL, site } from "@/data/site";
 import { BackToTop } from "./contact/BackToTop";
 import s from "./contact/contact.module.css";
 import { useHomecoming } from "./contact/useHomecoming";
-import { Wordmark } from "./contact/Wordmark";
 import { center, circlePath, homeDot } from "./opening/glyphs";
+import { Name } from "./opening/Name";
 
 const home = center(homeDot.box);
 
@@ -18,35 +18,37 @@ export function Contact() {
   return (
     <section ref={root} id="iletisim" className={s.track}>
       <div data-panel className={`${s.panel} gutter`}>
-        <h2 data-invite className={`display ${s.invite}`}>
-          Aklında bir proje varsa{" "}
-          <span className="whitespace-nowrap">
-            konuşalım<span className="sr-only">.</span>
-            <span data-period aria-hidden className={s.period} />
-          </span>
-        </h2>
+        <div className={s.top}>
+          <h2 data-invite className={`display ${s.invite}`}>
+            Aklındaki işi{" "}
+            <span className="whitespace-nowrap">
+              masaya getir<span className="sr-only">.</span>
+              <span data-period aria-hidden className={s.period} />
+            </span>
+          </h2>
 
-        <div data-actions className={s.actions}>
-          <a
-            href={site.contact}
-            className="inline-flex h-14 shrink-0 items-center rounded-full bg-ink outline-ink! px-8 text-lg font-semibold whitespace-nowrap text-paper lg:h-16 lg:px-10 lg:text-xl transition-[background-color,color,transform] duration-200 hover:bg-dot hover:text-(--dot-ink) active:scale-[0.98]"
-          >
-            {CONTACT_LABEL}
-          </a>
-          <ul className={s.links}>
-            {site.links.map(({ label, href }) => (
-              <li key={label}>
-                <a href={href} target="_blank" rel="noopener noreferrer" className={s.link}>
-                  {label}
-                  <ArrowUpRight aria-hidden weight="bold" className={s.arrow} />
-                  <span className="sr-only"> (yeni sekmede açılır)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div data-actions className={s.actions}>
+            <a
+              href={site.contact}
+              className="inline-flex h-14 shrink-0 items-center rounded-full bg-ink outline-ink! px-8 text-lg font-semibold whitespace-nowrap text-paper lg:h-16 lg:px-10 lg:text-xl transition-[background-color,color,transform] duration-200 hover:bg-dot hover:text-(--dot-ink) active:scale-[0.98]"
+            >
+              {CONTACT_LABEL}
+            </a>
+            <ul className={s.links}>
+              {site.links.map(({ label, href }) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" className={s.link}>
+                    {label}
+                    <ArrowUpRight aria-hidden weight="bold" className={s.arrow} />
+                    <span className="sr-only"> (yeni sekmede açılır)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        <Wordmark />
+        <Name className={s.name} />
 
         <footer className="mt-3 flex items-center justify-between text-base text-ink-2 md:mt-4">
           <p suppressHydrationWarning>
@@ -57,7 +59,7 @@ export function Contact() {
 
         <svg aria-hidden className={s.layer}>
           <g data-dot className="invisible">
-            <g data-nudge="home">
+            <g data-dot-nudge>
               <g transform={`translate(${-home.x} ${-home.y})`}>
                 <path data-dot-shape d={homeDot.d} className="fill-dot" />
                 <path data-dot-ink d={circlePath} fill="currentColor" />

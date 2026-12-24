@@ -1,0 +1,16 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  min-height: 58svh;
+  padding-block: 7rem max(1.5rem, env(safe-area-inset-bottom));
+  overflow: clip;
+  outline-offset: -10px;
+}
+.line { max-width: 24em; font-size: clamp(1.125rem, 1.7vw, 1.625rem); line-height: 1.35; text-wrap: pretty; }
+.title { display: flex; align-items: center; justify-content: space-between; font-size: min(15vw, 30svh); line-height: 1.1; }
+.arrow { flex: none; width: 0.62em; height: 0.62em; transition: transform 300ms var(--ease-out); }
+@media (hover: hover) {
+  .panel:hover .arrow { transform: translateX(0.08em); }
+}

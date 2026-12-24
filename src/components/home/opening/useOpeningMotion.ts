@@ -2,10 +2,10 @@ import { useRef, type RefObject } from "react";
 import { navPoints, setNavInk } from "@/components/core/navInk";
 import { projects } from "@/data/projects";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { center, circlePath, DOT_R, HOME_WORD, homeDot, words } from "./glyphs";
+import { circlePath, DOT_R, homeOnScreen } from "./glyphs";
 
 /** Kaydırma planı, svh cinsinden. Toplam = bölüm yüksekliği - 1 ekran (hero 100 + track 340 - 100). */
-const PLAN = { total: 340, wordsFrom: 72, wordsTo: 178, land: 190, growFrom: 236, growTo: 338 };
+const PLAN = { total: 340, wordsFrom: 72, wordsTo: 178, land: 190, tintFrom: 80, growFrom: 236, growTo: 338 };
 
 export function useOpeningMotion(scope: RefObject<HTMLElement | null>) {
   const intro = useRef(false);
@@ -17,15 +17,15 @@ export function useOpeningMotion(scope: RefObject<HTMLElement | null>) {
         const root = scope.current!;
         const $ = <T extends Element>(q: string) => root.querySelector<T>(q)!;
         const dot = createDot($);
-        const marks = gsap.utils.toArray<SVGPathElement>("[data-mark]", root);
         gsap.set("[data-home], [data-period]", { autoAlpha: 0 });
 
         const scroll = scrollStory(root, dot);
 
         if ("intro" in document.documentElement.dataset) intro.current = window.scrollY < 10;
         let stopPointer = () => {};
-        const rest = () => (stopPointer = followPointer(root, $("[data-dot-nudge]"), marks, () => scroll.progress() < 0.01));
-        const stopIntro = intro.current ? playIntro($("[data-dot-nudge]"), marks, () => ((intro.current = false), rest())) : (rest(), () => {});
+        const nudge = $<SVGGElement>("[data-dot-nudge]");
+        const rest = () => (stopPointer = followPointer(root, [nudge, $("[data-mark]")], () => scroll.progress() < 0.01));
+        const stopIntro = intro.current ? playIntro(nudge, () => ((intro.current = false), rest())) : (rest(), () => {});
         // Başlangıç değerleri artık satır içi stilde, CSS gizlemesine gerek kalmadı
         delete document.documentElement.dataset.intro;
 
@@ -46,15 +46,18 @@ const BLEED = 4;
 /** Ekrana sabit katmandaki tek nokta. Konumu ve boyu her karede ölçülen geometri ile ilerlemeden hesaplanır. */
 function createDot($: <T extends Element>(q: string) => T) {
   const mover = $<SVGGElement>("[data-dot]");
+  const shape = $<SVGPathElement>("[data-dot-shape]");
   const layer = mover.ownerSVGElement!;
   const route = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  const state = { travel: 0, shrink: 0, grow: 0 };
+  const state = { travel: 0, shrink: 0, tint: 0, grow: 0 };
   let length = 0, from = 1, to = 1, cover = 1, width = 0;
 
   const draw = () => {
     const p = route.getPointAtLength(length * state.travel);
     const scale = from + (to - from) * state.shrink + (cover - to) * state.grow;
     mover.setAttribute("transform", `translate(${p.x} ${p.y + BLEED}) scale(${scale})`);
+    // Isı rengi ilk projenin rengine karışarak varır: taşma başladığında ikisi zaten aynı renktir
+    shape.style.fill = state.tint < 1 ? `color-mix(in oklab, ${projects[0].color} ${(state.tint * 100).toFixed(1)}%, var(--dot))` : projects[0].color;
     // Nokta büyürken menü zeminini bırakır, yazısı altına giren renge göre değişir
     for (const [side, at] of navPoints(width)) {
       const covered = Math.hypot(at.x - p.x, at.y - p.y) < scale * DOT_R;
@@ -64,11 +67,9 @@ function createDot($: <T extends Element>(q: string) => T) {
 
   const measure = () => {
     const section = layer.closest("section")!.getBoundingClientRect();
-    const name = $(`[data-name="${HOME_WORD}"]`).getBoundingClientRect();
-    const [bx, by, bx2] = words[HOME_WORD].box;
-    from = name.width / (bx2 - bx);
-    const c = center(homeDot.box);
-    const start = { x: name.left + (c.x - bx) * from, y: name.top - section.top + (c.y - by) * from };
+    const home = homeOnScreen($("[data-name]"));
+    from = home.scale;
+    const start = { x: home.x, y: home.y - section.top };
 
     const panel = $("[data-panel]").getBoundingClientRect();
     const period = $("[data-period]").getBoundingClientRect();
@@ -116,6 +117,7 @@ function scrollStory(root: HTMLElement, { state, draw, measure }: ReturnType<typ
     .to(state, { travel: 1, duration: PLAN.land, ease: "sine.inOut" }, 0)
     .to(state, { shrink: 1, duration: 100, ease: "sine.inOut" }, 4)
     .to("[data-dot-shape]", { morphSVG: circlePath, duration: 70 }, 4)
+    .to(state, { tint: 1, duration: PLAN.growFrom - PLAN.tintFrom - 6, ease: "sine.inOut" }, PLAN.tintFrom)
     .fromTo(
       "[data-word]",
       { opacity: 0.36 },
@@ -123,27 +125,34 @@ function scrollStory(root: HTMLElement, { state, draw, measure }: ReturnType<typ
       PLAN.wordsFrom,
     )
     .to(state, { grow: 1, duration: PLAN.growTo - PLAN.growFrom, ease: "power1.in" }, PLAN.growFrom)
-    .to("[data-dot-shape]", { fill: projects[0].color, duration: 20 }, PLAN.growFrom)
     .set({}, {}, PLAN.total);
 
   return story;
 }
 
-/** "yıgıt gumus" işaretlerine kavuşur; en son turuncu nokta iner. Herhangi bir girdi sonu çabuklaştırır. */
-function playIntro(homeNudge: SVGGElement, marks: SVGPathElement[], done: () => void) {
-  const hanging = marks.filter((m) => m.dataset.mark === "cedilla");
-  const falling = marks.filter((m) => m.dataset.mark !== "cedilla");
-  const drop = { duration: 0.62, ease: "land" };
-  const fade = { opacity: 1, duration: 0.14, ease: "none" };
+/**
+ * İsim önce "yıgıto" durur. İkinci i'nin noktası iner, ardından kızgın olan ekranın üstünden düşer:
+ * gövde ağırlığıyla esner, ısı i'ye yayılıp söner. Herhangi bir girdi sonu çabuklaştırır.
+ */
+function playIntro(homeNudge: SVGGElement, done: () => void) {
+  // Harf biriminde, noktayı ekranın hemen dışına taşıyan yükseklik
+  const { bottom, height } = homeNudge.getBoundingClientRect();
+  const above = (-bottom / height) * homeNudge.getBBox().height;
 
-  const tl = gsap.timeline({ delay: 0.2, onComplete: finish });
-  tl.fromTo(falling, { y: -64 }, { y: 0, ...drop, stagger: 0.07 }, 0)
-    .fromTo(falling, { opacity: 0 }, { ...fade, stagger: 0.07 }, 0)
-    .fromTo(hanging, { y: -46 }, { y: 0, ...drop }, 0.4)
-    .fromTo(hanging, { opacity: 0 }, fade, 0.4)
-    .fromTo(homeNudge, { y: -104 }, { y: 0, ...drop, duration: 0.7 }, 0.55)
-    .fromTo(homeNudge, { opacity: 0 }, fade, 0.55)
-    .fromTo("[data-rise]", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.08 }, 0.95);
+  const tl = gsap.timeline({ delay: 0.25, onComplete: finish });
+  const fall = (dot: Element | string, stem: string, from: number, duration: number, sink: number, at: number) => {
+    const hit = at + duration;
+    tl.fromTo(dot, { y: from }, { y: 0, duration, ease: "power2.in" }, at)
+      .to([dot, stem], { y: sink, duration: 0.09, ease: "sine.out" }, hit)
+      .to([dot, stem], { y: 0, duration: 0.5, ease: "sine.inOut" }, hit + 0.09);
+    return hit;
+  };
+  fall("[data-mark]", "[data-stem=other]", -34, 0.34, 3, 0);
+  tl.fromTo("[data-mark]", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, 0);
+  const hit = fall(homeNudge, "[data-stem=home]", above, 0.6, 6, 0.3);
+  tl.to("[data-warm]", { opacity: 1, duration: 0.3, ease: "sine.out" }, hit)
+    .to("[data-warm]", { opacity: 0, duration: 1.5, ease: "sine.inOut" }, hit + 0.3)
+    .fromTo("[data-rise]", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.08 }, hit - 0.15);
 
   const inputs = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
   const hurry = () => tl.timeScale(5);
@@ -157,19 +166,13 @@ function playIntro(homeNudge: SVGGElement, marks: SVGPathElement[], done: () => 
   return stop;
 }
 
-const REACH = 150;
-const PUSH = 9;
+const REACH = 240;
+const PUSH = 20;
 
-/** İşaretler yakından geçen imleçten hafifçe kaçar, imleç uzaklaşınca yaylanıp yerine oturur. Harfler kıpırdamaz. */
-function followPointer(root: HTMLElement, homeNudge: SVGGElement, marks: SVGPathElement[], atRest: () => boolean) {
+/** Noktalar yakından geçen imleçten hafifçe kaçar, imleç uzaklaşınca yaylanıp yerine oturur. Harfler kıpırdamaz. */
+function followPointer(root: HTMLElement, dots: SVGGraphicsElement[], atRest: () => boolean) {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
-
-  const items = words.flatMap(({ box, letters }, w) => {
-    const svg = root.querySelector(`[data-name="${w}"]`)!;
-    return letters.flatMap((l) => l.marks.map((m) => ({ svg, box, c: center(m.box), home: m === homeDot })));
-  });
-  let next = 0;
-  const targets = items.map((it) => ({ ...it, el: it.home ? homeNudge : marks[next++], awake: false }));
+  const targets = dots.map((el) => ({ el, awake: false }));
 
   const release = (t: (typeof targets)[number]) => {
     if (!t.awake) return;
@@ -181,14 +184,15 @@ function followPointer(root: HTMLElement, homeNudge: SVGGElement, marks: SVGPath
   const move = (e: PointerEvent) => {
     if (!atRest()) return releaseAll();
     for (const t of targets) {
-      const r = t.svg.getBoundingClientRect();
-      const k = r.width / (t.box[2] - t.box[0]);
-      const dx = r.left + (t.c.x - t.box[0]) * k - e.clientX;
-      const dy = r.top + (t.c.y - t.box[1]) * k - e.clientY;
+      // Dinlenme konumu: üst grubun matrisi itmeden etkilenmez
+      const frame = (t.el.parentNode as SVGGraphicsElement).getScreenCTM()!;
+      const b = t.el.getBBox();
+      const dx = frame.a * (b.x + b.width / 2) + frame.e - e.clientX;
+      const dy = frame.d * (b.y + b.height / 2) + frame.f - e.clientY;
       const d = Math.hypot(dx, dy) || 1;
       if (d > REACH) { release(t); continue; }
       t.awake = true;
-      const push = PUSH * (1 - d / REACH);
+      const push = (PUSH * (1 - d / REACH)) / frame.a;
       gsap.to(t.el, { x: (dx / d) * push, y: (dy / d) * push, duration: 0.4, ease: "out", overwrite: true });
     }
   };

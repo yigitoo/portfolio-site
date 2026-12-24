@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { projects } from "@/data/projects";
-import { site } from "@/data/site";
+import { pages, site } from "@/data/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: site.url }, ...projects.map(({ slug }) => ({ url: `${site.url}/projeler/${slug}` }))];
+  const paths = ["", ...pages.map(({ href }) => href), ...projects.map(({ slug }) => `/projeler/${slug}`)];
+  return paths.map((path) => ({ url: `${site.url}${path}` }));
 }

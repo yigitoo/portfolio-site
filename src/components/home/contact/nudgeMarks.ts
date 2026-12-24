@@ -1,12 +1,12 @@
 import { animate } from "motion/react";
 
-const REACH = 170;
+const REACH = 240;
 const PUSH = 20;
 const spring = { type: "spring", stiffness: 210, damping: 11, mass: 0.8 } as const;
 
-/** İşaretler imleçten (ya da parmaktan) kaçar, serbest kalınca yaylanıp yerine döner. Yalnızca nokta evdeyken çalışır. */
+/** Noktalar imleçten (ya da parmaktan) kaçar, serbest kalınca yaylanıp yerine döner. Yalnızca nokta evdeyken çalışır. */
 export function nudgeMarks(panel: HTMLElement, isHome: () => boolean) {
-  const marks = [...panel.querySelectorAll<SVGGraphicsElement>("[data-nudge]")].map((el) => ({ el, x: 0, y: 0 }));
+  const marks = [...panel.querySelectorAll<SVGGraphicsElement>("[data-mark], [data-dot-nudge]")].map((el) => ({ el, x: 0, y: 0 }));
 
   const send = (m: (typeof marks)[number], x: number, y: number) => {
     if (m.x === x && m.y === y) return;

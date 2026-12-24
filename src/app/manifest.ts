@@ -3,8 +3,8 @@ import { palette, site } from "@/data/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: site.name,
-    short_name: site.name,
+    name: site.title,
+    short_name: site.brand,
     description: site.description,
     lang: "tr",
     start_url: "/",

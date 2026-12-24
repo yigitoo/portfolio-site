@@ -1,16 +1,16 @@
-/* Varsayılan: alt alta altı pano (JS yok ya da azaltılmış hareket). */
+/* Varsayılan: alt alta panolar (JS yok ya da azaltılmış hareket). */
 .section { position: relative; z-index: 10; }
 .panel { position: relative; height: 100svh; overflow: clip; }
 /* Renkler lvh'yi doldurur, içerik svh'de kalır: mobil tarayıcı çubuğu kapanınca altta şerit açılmaz */
-.content { position: absolute; inset: 0 0 auto; height: 100svh; }
+.content { position: absolute; inset: 0 0 auto; height: 100svh; container-type: inline-size; }
 .anchor { position: absolute; top: calc(var(--index) * 100svh); }
-.moving { display: none; }
+.moving, .sheet { display: none; }
 .index { position: absolute; inset: 0 0 auto; height: 100svh; pointer-events: none; }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   /*
    * Komşularla iç içe: açılışın son ekranı, turuncuya boyandığı anda altında hazır bekleyen sahneye yerini bırakır (Opening z-index);
-   * sonda sahne, Mentiqo'nun noktasından açılan delikle kaydırılmakta olan sıradaki bölümü gösterir.
+   * sonda sahne, son logonun noktasından açılan delikle kaydırılmakta olan sıradaki bölümü gösterir.
    */
   .section {
     height: calc(var(--length) * 100svh + 100lvh);
@@ -18,12 +18,38 @@
     scroll-margin-top: calc(var(--first) * -100svh);
     pointer-events: none;
   }
-  .frame { position: sticky; top: 0; height: 100lvh; overflow: clip; pointer-events: auto; }
+  .frame { position: sticky; top: 0; height: 100lvh; overflow: clip; pointer-events: auto; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
   .panel { position: absolute; inset: 0; height: auto; }
   .panel:not(:first-child) { clip-path: circle(0px at 50% 50%); }
   .anchor { top: calc(var(--rest) * 100svh); }
   .moving { display: block; }
+  /* Proje sayfasının açılışı ekranın hemen sağında bekler. Görseller yalnızca ekrandaki proje için yüklenir. */
+  .panel[data-current] .sheet { display: block; }
 }
+
+/* Önce kendi oranında duran görseller, ardından tam ekran açılış */
+.sheet { position: absolute; top: 0; left: 100%; width: max-content; height: 100%; }
+.board {
+  --room: calc(100svh - 8.5rem);
+  display: flex; flex-direction: column; justify-content: center; gap: 1rem;
+  height: 100%; padding: 6rem 8vw 2.5rem 0; margin-right: 100cqw;
+}
+.tile { position: relative; overflow: clip; aspect-ratio: var(--ratio); width: min(78vw, var(--room) * 0.48 * var(--ratio)); }
+.tile:only-child { width: min(78vw, var(--room) * var(--ratio)); }
+.landing { position: absolute; inset: 0 0 0 auto; width: 100cqw; }
+
+@media (min-width: 48rem) {
+  .board { flex-direction: row; align-items: end; justify-content: start; gap: 2vw; }
+  .tile, .tile:only-child { width: min(46vw, var(--room) * var(--ratio)); }
+  .tile + .tile { width: min(24vw, var(--room) * 0.62 * var(--ratio)); }
+}
+
+/* Düğmenin zemini sağa doğru uzayabilir: fazlası kırpılı bekler, --stretch kadarı açılır */
+.pill {
+  position: absolute; inset: 0 -1.75rem 0 0; z-index: -1;
+  clip-path: inset(0 calc(1.75rem - var(--stretch, 0px)) 0 0 round 1.5rem);
+}
+.arrow { transform: translateX(var(--stretch, 0px)); }
 
 /* Yatay telefonda çizgiler bağlantının üstüne biner */
 @media (max-height: 32rem) { .index { visibility: hidden; } }

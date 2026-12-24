@@ -7,9 +7,9 @@ export const contentType = "image/png";
 
 const { body, marks, box } = glyphs[0].letters[1];
 const [x1, y1, x2, y2] = box;
-const HEIGHT = 116;
+const HEIGHT = 124;
 
-/** Noktasız ı ve üstünde turuncu nokta: site simgesinin kâğıt zeminli hâli */
+/** Noktasız ı ve üstünde kızgın kırmızı nokta: site simgesinin büyük hâli */
 export default function AppleIcon() {
   const width = (HEIGHT * (x2 - x1)) / (y2 - y1);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x1} ${y1} ${x2 - x1} ${y2 - y1}"><path fill="${palette.ink}" d="${body}"/><path fill="${palette.dot}" d="${marks[0].d}"/></svg>`;

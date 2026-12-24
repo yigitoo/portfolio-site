@@ -7,25 +7,16 @@ type Look = {
   crop: string;
   /** Logo rengi, yazı renginden farklıysa */
   mark?: string;
-  /** İkinci bir geniş ekran görüntüsü yoksa büyük dizilen sözcükler; hepsi proje metninde geçer */
-  words?: string[];
 };
 
 export const looks: Record<Slug, Look> = {
-  leash: { width: 42, crop: "330 195 460 287", words: ["Go", "PostgreSQL", "Kotlin", "Jetpack Compose"] },
-  aie: {
-    width: 59.9,
-    crop: "290 -27 340 212",
-    mark: "#6ED6FB",
-    words: ["PENGBALL", "TILT"],
-  },
+  leash: { width: 46.4, crop: "380 400 520 420", mark: "#fff" },
+  aie: { width: 59.9, crop: "290 -27 340 212", mark: "#6ED6FB" },
   wbh: { width: 100, crop: "440 40 330 206" },
-  feasm: { width: 143, crop: "690 62 270 180", words: ["Menüler", "Ödüller", "Keşif"] },
-  giot: { width: 84, crop: "60 60 420 262", words: ["Oyun", "Uygulama", "Marka"] },
-  mentiqo: {
-    width: 167,
-    crop: "1290 -40 560 350",
-  },
+  axion: { width: 110, crop: "0 0 400 250" },
+  feasm: { width: 143, crop: "690 62 270 180" },
+  giot: { width: 84, crop: "60 60 420 262" },
+  mentiqo: { width: 167, crop: "1290 -40 560 350" },
 };
 
 /** Projenin kendi zemini: geçişin boyadığı düz renk, üstünde varsa logonun ışığı */

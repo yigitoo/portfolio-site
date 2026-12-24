@@ -4,9 +4,13 @@ import { notFound } from "next/navigation";
 import { CaseMotion } from "@/components/case/CaseMotion";
 import { Facts } from "@/components/case/Facts";
 import { Gallery } from "@/components/case/Gallery";
+import { Mark } from "@/components/case/Mark";
+import { Moodboard } from "@/components/case/Moodboard";
 import { NextLink } from "@/components/case/NextLink";
+import { groundOf, looks } from "@/components/case/look";
 import { Poster } from "@/components/case/Poster";
 import { FloodLink } from "@/components/core/Flood";
+import { moodboards } from "@/data/moodboards";
 import { bySlug, nextOf, projects } from "@/data/projects";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -24,6 +28,7 @@ export default async function ProjectPage({ params }: Props) {
   const project = bySlug((await params).slug);
   if (!project) notFound();
   const next = nextOf(project.slug);
+  const tiles = moodboards[project.slug] ?? [];
 
   return (
     <CaseMotion key={project.slug} ink={project.ink} nextInk={next.ink}>
@@ -36,15 +41,25 @@ export default async function ProjectPage({ params }: Props) {
         </header>
         <div data-paper className="relative bg-paper">
           <Facts project={project} />
+          {tiles.length > 0 ? (
+            <Moodboard tiles={tiles} name={project.name} />
+          ) : (
+            // Pano boşken yerini logonun yakın planı tutar
+            <div data-bloom className="relative h-[62svh] overflow-clip md:h-[88svh]" style={groundOf(project)}>
+              <div data-glide="5" className="absolute inset-x-0 -inset-y-[8%]">
+                <Mark project={project} closeUp className="size-full [&>svg]:size-full" style={{ color: looks[project.slug].mark }} />
+              </div>
+            </div>
+          )}
           <Gallery project={project} />
           <div className="gutter py-20 md:py-32">
             <FloodLink
-              href={`/#${project.slug}`}
-              color={project.color}
+              href="/projeler"
+              color="var(--paper)"
               className="group inline-flex min-h-11 items-center gap-3 text-xl font-semibold underline-offset-[6px] hover:underline"
             >
               <ArrowLeft aria-hidden weight="bold" className="transition-transform duration-200 ease-(--ease-out) group-hover:-translate-x-1" />
-              Projelere dön
+              Tüm projeler
             </FloodLink>
           </div>
         </div>

@@ -1,13 +1,10 @@
 import type { RefObject } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
-import { center, circlePath, DOT_R, homeDot, words } from "../opening/glyphs";
+import { circlePath, DOT_R, homeDot, homeOnScreen } from "../opening/glyphs";
 import { nudgeMarks } from "./nudgeMarks";
 
 /** Sabit panelin zaman planı (yüzde). LAND sonrası küçük bir yankı, ardından tamamen durağan bir pay var. */
 const PLAN = { leave: 9, land: 77, total: 100 };
-
-const word = words.find((w) => w.letters.some((l) => l.marks.includes(homeDot)))!;
-const home = center(homeDot.box);
 
 export function useHomecoming(scope: RefObject<HTMLElement | null>) {
   useGSAP(
@@ -47,15 +44,16 @@ export function useHomecoming(scope: RefObject<HTMLElement | null>) {
         });
         const travel = land - leave;
         story
-          // Bölüm girerken sıradan bir nokta: turuncu olan hâlâ önceki bölümde. Sabitlenince renk ona geçer.
+          // Bölüm girerken sıradan bir nokta: ısı renginde olan hâlâ önceki bölümde. Sabitlenince renk ona geçer.
           .to("[data-dot-ink]", { opacity: 0, duration: leave }, 0)
           .to(dot.state, { travel: 1, duration: travel, ease: "sine.inOut" }, leave)
           .to(dot.state, { size: 1, duration: travel * 0.7, ease: "sine.inOut" }, leave + travel * 0.3)
           .fromTo("[data-dot-shape]", { morphSVG: circlePath }, { morphSVG: homeDot.d, duration: travel * 0.35 }, leave + travel * 0.65)
-          // Harf noktayı karşılar: gövde hafifçe esner, komşu işaretler sırayla kıpırdar
+          // Harf noktayı karşılar: gövde hafifçe esner, ısı i'ye yayılır, öteki nokta kıpırdar
           .to(dot.state, { sink: 5, duration: 4, ease: "sine.out" }, land)
           .to(dot.state, { sink: 0, duration: 9, ease: "sine.inOut" }, land + 4)
-          .to("[data-hop]", { keyframes: { y: [0, -7, 0], ease: "sine.inOut" }, duration: 9, stagger: 1.2 }, land + 1)
+          .to("[data-warm]", { opacity: 1, duration: 13, ease: "sine.out" }, land)
+          .to("[data-hop]", { keyframes: { y: [0, -7, 0], ease: "sine.inOut" }, duration: 9 }, land + 2)
           .set({}, {}, total);
 
         return nudge.stop;
@@ -69,7 +67,7 @@ export function useHomecoming(scope: RefObject<HTMLElement | null>) {
 function createDot(panel: HTMLElement) {
   const $ = <T extends Element>(q: string) => panel.querySelector<T>(q)!;
   const mover = $<SVGGElement>("[data-dot]");
-  const stem = $<SVGPathElement>("[data-home-stem]");
+  const stem = $<SVGGElement>("[data-stem=home]");
   const route = document.createElementNS("http://www.w3.org/2000/svg", "path");
   const state = { travel: 0, size: 0, sink: 0 };
   let length = 0, from = 1, to = 1;
@@ -88,18 +86,17 @@ function createDot(panel: HTMLElement) {
       return { left: r.left - origin.left, top: r.top - origin.top, bottom: r.bottom - origin.top, width: r.width, height: r.height };
     };
     const period = rect("[data-period]");
-    const name = rect(`[data-word="${word.word}"]`);
     const invite = rect("[data-invite]");
     const actions = rect("[data-actions]");
 
     from = period.width / 2 / DOT_R;
-    to = name.width / (word.box[2] - word.box[0]);
+    const home = homeOnScreen($("[data-name]"));
+    to = home.scale;
     const a = { x: period.left + period.width / 2, y: period.top + period.height / 2 };
-    const b = { x: name.left + (home.x - word.box[0]) * to, y: name.top + (home.y - Math.min(...words.map((w) => w.box[1]))) * to };
+    const b = { x: home.x - origin.left, y: home.y - origin.top };
 
-    // Yatay geçiş boş şeritten yapılır: geniş ekranda başlık ile bağlantılar arası, mobilde bağlantılar ile isim arası
-    const wide = actions.left > b.x + DOT_R * to * 2;
-    const lane = wide ? (invite.bottom + actions.top) / 2 : (actions.bottom + b.y) / 2;
+    // Yatay geçiş, yazılar ile isim arasındaki boş şeritten yapılır
+    const lane = (Math.max(invite.bottom, actions.bottom) + b.y - DOT_R * to) / 2;
     const mid = (a.x + b.x) / 2;
     route.setAttribute("d", `M${a.x} ${a.y}C${a.x} ${lane} ${(a.x + mid) / 2} ${lane} ${mid} ${lane}C${(b.x + mid) / 2} ${lane} ${b.x} ${lane} ${b.x} ${b.y}`);
     length = route.getTotalLength();

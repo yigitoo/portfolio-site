@@ -1,4 +1,4 @@
-// "yiğit gümüş" adını harf gövdesi ve işaret (nokta, breve, umlaut, sedilla) olarak ayrı SVG path'lerine böler.
+// "yigito" adını harf gövdesi ve i noktaları olarak ayrı SVG path'lerine böler. ğ, ü, ş için de çalışır.
 // Kullanım: bun scripts/name-glyphs.mjs <font.ttf> > src/lib/name-glyphs.json
 import { readFileSync } from "node:fs";
 import opentype from "opentype.js";
@@ -29,7 +29,7 @@ const box = (cs) => {
   return [b.x1, b.y1, b.x2, b.y2].map((n) => +n.toFixed(1));
 };
 
-const words = "yiğit gümüş".split(" ").map((word) => {
+const words = "yigito".split(" ").map((word) => {
   let x = 0;
   const letters = [...word].map((ch, i, all) => {
     const g = font.charToGlyph(ch);

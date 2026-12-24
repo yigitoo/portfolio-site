@@ -21,7 +21,7 @@ export function Craft() {
     >
       <div className={`${s.panel} gutter`}>
         <h2 id="craft-title" className={s.title}>
-          Neler yapıyorum
+          Neler yapıyoruz
         </h2>
         <div className={s.stack}>
           <ul>

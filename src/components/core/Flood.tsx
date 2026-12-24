@@ -10,9 +10,15 @@ type Go = (href: string, color: string, at?: Point, onCovered?: () => void) => v
 const FloodContext = createContext<Go>(() => {});
 export const useFlood = () => useContext(FloodContext);
 
+/** Ekranı şu an dolduran parçayı elden bırakmadan sayfa değiştirir: kopyası yeni sayfa altına yerleşene dek yerinde durur */
+type HandOver = (href: string, screen: HTMLElement) => void;
+const HandOverContext = createContext<HandOver>(() => {});
+export const useHandOver = () => useContext(HandOverContext);
+
 /** Sayfa geçişi: tıklanan yerden büyüyen nokta ekranı hedef rengine boyar, yeni sayfa altından açılır. */
 export function FloodProvider({ children }: { children: React.ReactNode }) {
   const dot = useRef<HTMLDivElement>(null);
+  const held = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const rescue = useRef<gsap.core.Tween>(null);
   const router = useRouter();
@@ -55,12 +61,27 @@ export function FloodProvider({ children }: { children: React.ReactNode }) {
     [pathname, router],
   );
 
+  const handOver = useCallback<HandOver>(
+    (href, screen) => {
+      if (busy.current || !held.current) return;
+      busy.current = true;
+      getLenis()?.stop();
+      gsap.killTweensOf(held.current);
+      held.current.replaceChildren(screen.cloneNode(true));
+      gsap.set(held.current, { autoAlpha: 1 });
+      rescue.current = gsap.delayedCall(6, release);
+      router.push(href);
+    },
+    [router],
+  );
+
   const release = () => {
     if (!busy.current || !dot.current) return;
     busy.current = false;
     rescue.current?.kill();
     getLenis()?.start();
     gsap.to(dot.current, { autoAlpha: 0, duration: 0.45, ease: "none" });
+    gsap.to(held.current, { autoAlpha: 0, duration: 0.3, ease: "none", onComplete: () => held.current?.replaceChildren() });
   };
 
   useEffect(() => {
@@ -75,7 +96,9 @@ export function FloodProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <FloodContext.Provider value={go}>
-      {children}
+      <HandOverContext.Provider value={handOver}>{children}</HandOverContext.Provider>
+      {/* Menünün altında: geçiş boyunca menü yerinden kıpırdamaz */}
+      <div ref={held} aria-hidden inert className="pointer-events-none invisible fixed inset-x-0 top-0 z-40 h-lvh overflow-clip" />
       <div ref={dot} aria-hidden className="pointer-events-none invisible fixed inset-0 z-[90]" />
     </FloodContext.Provider>
   );

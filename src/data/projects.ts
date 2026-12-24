@@ -1,4 +1,4 @@
-export type Slug = "leash" | "aie" | "wbh" | "feasm" | "giot" | "mentiqo";
+export type Slug = "leash" | "aie" | "wbh" | "axion" | "feasm" | "giot" | "mentiqo";
 
 export type Project = {
   slug: Slug;
@@ -8,6 +8,8 @@ export type Project = {
   /** Kapsam: yalnızca kullanıcının verdiği ya da kamuya açık kaynaklı bilgiler */
   scope: string[];
   role?: string;
+  /** Künye: ortak işlerde adı geçen kişiler, herkese açık rolleriyle */
+  credits?: { name: string; role: string; href: string }[];
   body: string[];
   color: string;
   /** Renk üzerindeki yazı */
@@ -15,6 +17,8 @@ export type Project = {
   /** Logonun kendi zemini (varsa): düz rengin üstüne açılır */
   background?: string;
   url?: string;
+  /** GIOT üzerindeki marka çalışması sayfası (varsa) */
+  giot?: string;
   shots?: { src: string; alt: string; width: number; height: number }[];
 };
 
@@ -39,9 +43,11 @@ export const projects: Project[] = [
     line: "Bağımsız oyun stüdyosu.",
     scope: ["Marka Kimliği", "Logo", "Website"],
     body: ["AIE, İstanbul'dan çıkan bağımsız bir oyun stüdyosu. Stüdyonun App Store'da yayında olan oyunları arasında PENGBALL ve TILT var."],
+    credits: [{ name: "Hüseyin Özdamar", role: "Kurucu", href: "https://nowon.wtf" }],
     color: "#0D1224",
     background: "radial-gradient(ellipse 62% 72% at 50% 44%, #1b2656 0%, #17214a 26%, #131b3c 55%, #101630 78%, #0d1224 100%)",
     ink: "#EAF6FF",
+    giot: "https://giot.wtf/brandy/portfolio/aie",
   },
   {
     slug: "wbh",
@@ -50,13 +56,28 @@ export const projects: Project[] = [
     scope: ["Marka Kimliği", "Logo", "Website"],
     role: "Ekip üyesi",
     body: ["We Bang Hard, Türkçe yayın yapan bir teknoloji ve girişim topluluğu. Haberler, proje vitrini Radar, soru-cevap oturumları ve atölyeler aynı çatı altında."],
+    credits: [{ name: "Hüseyin Özdamar", role: "Kurucu", href: "https://nowon.wtf" }],
     color: "#FED709",
     ink: "#101215",
     url: "https://webanghard.com",
+    giot: "https://giot.wtf/brandy/portfolio/wbh",
     shots: [
       { src: "/shots/wbh-ana-sayfa.webp", alt: "We Bang Hard ana sayfası: sarı zeminde WBH logosu, yanında haber, Radar, soru-cevap ve atölye bölümlerinin simgeleri", width: 2880, height: 1800 },
       { src: "/shots/wbh-haberler-mobil.webp", alt: "We Bang Hard haber sayfasının telefon görünümü: haftanın haber seçkisi ve Akış kartı", width: 780, height: 1688 },
     ],
+  },
+  {
+    slug: "axion",
+    name: "Axion",
+    line: "Axion Learn ile LGS'ye planlı hazırlık.",
+    scope: ["Ürün", "Yazılım"],
+    body: [
+      "Axion Inc., eğitim ve teknoloji ürünleri geliştiren bir şirket. Axion Learn, LGS'ye hazırlanan öğrencilerin anlatım, soru, deneme ve tekrarını tek planda topluyor.",
+      "Plan, öğrencinin çözdüğü her soruyla yenileniyor. Koç, cevabı söylemek yerine sorularla doğru adımı bulduruyor.",
+    ],
+    color: "#004AAD",
+    ink: "#FFFCF7",
+    url: "https://axion-learn.com",
   },
   {
     slug: "feasm",
@@ -77,6 +98,7 @@ export const projects: Project[] = [
     line: "Ürün ve tasarım stüdyosu.",
     scope: ["Marka Kimliği", "Website", "Görsel Sistem"],
     body: ["GIOT, oyun, uygulama ve marka işlerini tek çatı altında toplayan bir ürün ve tasarım stüdyosu. Average Istanbul Enjoyers da bu çatının altında."],
+    credits: [{ name: "Hüseyin Özdamar", role: "Kurucu", href: "https://nowon.wtf" }],
     color: "#FFFFFF",
     ink: "#101215",
     url: "https://giot.wtf",
@@ -91,6 +113,7 @@ export const projects: Project[] = [
       "Mentiqo, yapay zekâ destekli kitap özetlerini üç farklı seviyede okumaya ve dinlemeye açan bir uygulama. Türkçe ve İngilizce, iPhone ve Android'de.",
       "Web platformunu sıfırdan geliştirdim.",
     ],
+    credits: [{ name: "Hüseyin Özdamar", role: "Ürün tasarımı", href: "https://nowon.wtf" }],
     color: "#F3E6F4",
     background: [
       "radial-gradient(46% 62% at 24% 0%, rgb(243 208 230 / 0.95), rgb(243 208 230 / 0))",

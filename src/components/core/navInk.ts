@@ -2,7 +2,8 @@ export type Side = "start" | "end";
 
 /** Şeridin iki ucunda yazının üstüne düşen noktalar: rengin değişeceği an bunlara bakılarak bulunur */
 export const navPoints = (width: number): [Side, { x: number; y: number }][] => [
-  ["start", { x: 70, y: 36 }],
+  // Sol grup: iki çizgi ve isim. Nokta ikisinin ortasına düşer
+  ["start", { x: width < 768 ? 95 : 140, y: 36 }],
   ["end", { x: width - 140, y: 36 }],
 ];
 

@@ -56,12 +56,12 @@ export function CaseMotion({ ink, nextInk, children }: { ink: string; nextInk: s
           );
         });
 
-        all("drift").forEach((el) => {
-          gsap.fromTo(
-            el,
-            { xPercent: Number(el.dataset.drift) },
-            { xPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 40%", scrub: 0.5 } },
-          );
+        // Pano görselleri: çerçeve alttan açılır, görsel yerine otururken hafifçe küçülür. Sağdakiler biraz sonra başlar.
+        all("tile").forEach((el) => {
+          const late = Number(el.dataset.tile) * 0.12;
+          const scrollTrigger = { trigger: el, start: `top ${98 - late}%`, end: `top ${62 - late}%`, scrub: true };
+          gsap.fromTo(el, { clipPath: "inset(0% 0% 45% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger });
+          gsap.fromTo(el.querySelector("[data-tile-image]"), { scale: 1.1 }, { scale: 1, ease: "none", scrollTrigger });
         });
       });
 

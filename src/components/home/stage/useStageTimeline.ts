@@ -5,10 +5,13 @@ import type { SceneHandle } from "@/components/scenes/types";
 import { projects } from "@/data/projects";
 import { gsap, MOTION_OK, REDUCED, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { ENTER, enterAt, FLOOD, floodAt, OVERLAP, restAt, TOTAL } from "./schedule";
+import { copyMark } from "./Sheet";
 
 type Point = { x: number; y: number };
 type Circle = Point & { r: number };
 const LAST = projects.length - 1;
+/** Girişin bu anından sonra pano yazısıyla birlikte okunur, yana çekilebilir */
+const READY = 0.6;
 /** Taşmanın bu kadarında renk yalnızca logonun içindeki daireyi doldurur */
 const FILL = 0.16;
 /** Sahne kaydırmanın bu kadar gerisinde kalırsa (çapa, sayfa sonu tuşu) aradaki projeler oynatılmaz */
@@ -31,6 +34,7 @@ const sizeOf = (section: RefObject<HTMLElement | null>) => `${contentOf(section)
 export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes: RefObject<SceneHandle | null>[]) {
   const jump = useRef<(i: number) => void>(() => {});
   const settle = useRef<(i: number) => void>(() => {});
+  const resting = useRef<() => number>(() => -1);
   /** Son kurulumun ekran boyutu ve o boyutta gelinen an */
   const resume = useRef({ size: "", time: 0 });
   const [size, setSize] = useState("");
@@ -101,6 +105,7 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
           box = { w: edge.width, h: edge.height };
           portals = scenes.map((s, i) => {
             tl.time(restAt(i), true);
+            copyMark(panels[i]);
             const el = s.current?.portal();
             const c = el ? centre(el) : { ...centre(wraps[i]), r: 0 };
             const wrap = centre(wraps[i]);
@@ -168,6 +173,7 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
           if (current === shown) return;
           shown = current;
           links.forEach((a, i) => (a.inert = i !== current));
+          panels.forEach((panel, i) => panel.toggleAttribute("data-current", i === current));
           buttons.forEach((b, i) => (i === current ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
           root.dataset.current = projects[current].slug;
         }
@@ -237,6 +243,13 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
           });
         };
 
+        // Yana çekilebilecek pano: yerine oturmuş, sıradakinin rengi henüz doğmamış
+        resting.current = () => {
+          if (jumping.p > 0 || !st || st.progress === 0) return -1;
+          const time = tl.time();
+          return projects.findIndex((_, i) => time >= enterAt(i) + READY && time <= floodAt(i));
+        };
+
         // Klavyeyle odaklanan bağlantı görünür ve dinlenmiş olmalı
         settle.current = (i) => {
           if (Math.abs(tl.time() - restAt(i)) > 0.4) scrollToTarget(`#${projects[i].slug}`);
@@ -265,6 +278,7 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
           travel?.kill();
           gsap.killTweensOf(cover);
           jump.current = settle.current = () => {};
+          resting.current = () => -1;
           setNavInk(null);
           [frame, ...panels, ...wraps, ...ticks, cover].forEach((el) => ["clip-path", "visibility", "transform", "transform-origin"].forEach((k) => el.style.removeProperty(k)));
           links.forEach((a) => (a.inert = false));
@@ -274,5 +288,5 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
     { scope: section, dependencies: [size], revertOnUpdate: true },
   );
 
-  return { jump: (i: number) => jump.current(i), settle: (i: number) => settle.current(i) };
+  return { jump: (i: number) => jump.current(i), settle: (i: number) => settle.current(i), resting };
 }

@@ -3,11 +3,18 @@ import clsx from "clsx";
 import { animate, AnimatePresence, useMotionValue, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { CONTACT_LABEL } from "@/data/site";
-import { middle, useTravel } from "./Flood";
-import { bar, burger, cover, Lines, mark, Menu, pill, SPRING, toggle, type Circle } from "./Menu";
-import { getLenis } from "./SmoothScroll";
+import { CONTACT_LABEL, pages } from "@/data/site";
+import { FloodLink, middle, useTravel } from "./Flood";
+import { bar, burger, cover, currentOf, Lines, mark, Menu, pill, SPRING, toggle, whenHere, type Circle } from "./Menu";
+import { getLenis, scrollToTarget } from "./SmoothScroll";
 import { ThemeToggle } from "./ThemeToggle";
+
+const CONTACT = "/iletisim";
+// İletişim zaten düğmede durur, yazılı bağlantılarda yinelenmez
+const inline = pages.filter(({ href }) => href !== CONTACT);
+const link =
+  "relative flex h-11 items-center font-semibold after:absolute after:inset-x-0 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-(--ease-out) hover:after:scale-x-100 aria-[current]:after:scale-x-100";
+const toTop = () => scrollToTarget(0);
 
 /** Sabit üst şerit. Renkli panoların üstündeki yazı rengi navInk.ts içindeki setNavInk ile verilir. */
 export function Nav() {
@@ -101,15 +108,25 @@ export function Nav() {
             >
               <Lines cross={cross} lean={lean} />
             </button>
-            <a href="/" onClick={travel("")} aria-label="Yiğit Gümüş, ana sayfa" className={mark}>
-              yiğit gümüş
+            <a href="/" onClick={travel("")} aria-label="yigito, ana sayfa" className={mark}>
+              yigito
             </a>
           </div>
           <div className="flex items-center text-(--nav-ink-end,var(--ink)) transition-colors duration-200">
+            {/* navInk.ts "middle" ucunu da verirse bağlantılar kendi yerlerine göre renk değiştirir, yoksa sağ uçla birlikte */}
+            <ul className="mr-5 hidden items-center gap-7 text-(--nav-ink-middle,var(--nav-ink-end,var(--ink))) transition-colors duration-200 lg:flex">
+              {inline.map(({ label, href }) => (
+                <li key={href}>
+                  <FloodLink href={href} color="var(--paper)" aria-current={currentOf(pathname, href)} onClick={whenHere(pathname === href, toTop)} className={link}>
+                    {label}
+                  </FloodLink>
+                </li>
+              ))}
+            </ul>
             <ThemeToggle className={toggle} />
-            <a href="/#iletisim" onClick={travel("#iletisim")} className={pill}>
+            <FloodLink href={CONTACT} color="var(--paper)" aria-current={currentOf(pathname, CONTACT)} onClick={whenHere(pathname === CONTACT, toTop)} className={pill}>
               {CONTACT_LABEL}
-            </a>
+            </FloodLink>
           </div>
         </nav>
       </header>

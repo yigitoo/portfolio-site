@@ -1,13 +1,20 @@
 "use client";
 import { Moon, Sun } from "@phosphor-icons/react";
-import type { MouseEvent } from "react";
+import { useEffect, type MouseEvent } from "react";
 
 const REVEAL = { duration: 650, easing: "cubic-bezier(0.76, 0, 0.24, 1)" };
 
+/** Tarayıcı çubuğu sayfanın zeminiyle aynı renkte kalır */
+function paintBrowser() {
+  const paper = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", paper);
+}
+
 function applyTheme() {
   const root = document.documentElement;
-  const theme = root.dataset.theme === "dark" ? "light" : "dark";
+  const theme = root.dataset.theme === "light" ? "dark" : "light";
   root.dataset.theme = theme;
+  paintBrowser();
   try {
     localStorage.setItem("theme", theme);
   } catch {
@@ -18,14 +25,16 @@ function applyTheme() {
 export function ThemeIcon() {
   return (
     <>
-      <Moon aria-hidden weight="bold" className="size-5 [[data-theme=dark]_&]:hidden" />
-      <Sun aria-hidden weight="bold" className="hidden size-5 [[data-theme=dark]_&]:block" />
+      <Moon aria-hidden weight="bold" className="hidden size-5 [[data-theme=light]_&]:block" />
+      <Sun aria-hidden weight="bold" className="size-5 [[data-theme=light]_&]:hidden" />
     </>
   );
 }
 
 /** Yeni tema düğmenin ortasından açılan bir daireyle gelir. */
 export function ThemeToggle({ className }: { className?: string }) {
+  useEffect(paintBrowser, []);
+
   const toggle = (e: MouseEvent<HTMLButtonElement>) => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !document.startViewTransition) return applyTheme();

@@ -1,18 +1,37 @@
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
+import clsx from "clsx";
 import type { Project } from "@/data/projects";
+
+function Out({ href, name, label, solid }: { href: string; name: string; label: string; solid?: boolean }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
+      aria-label={`${name}: ${label} (yeni sekmede)`}
+      className={clsx(
+        "group flex h-12 items-center gap-2.5 rounded-full border px-6 font-semibold whitespace-nowrap transition-[transform,border-color] duration-200 ease-(--ease-out) active:scale-[0.98]",
+        solid ? "border-ink bg-ink text-paper" : "border-current/40 hover:border-current",
+      )}
+    >
+      {label}
+      <ArrowUpRight aria-hidden weight="bold" className="transition-transform duration-200 ease-(--ease-out) group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+    </a>
+  );
+}
 
 export function Facts({ project }: { project: Project }) {
   const [lead, ...rest] = project.body;
   return (
-    <section aria-labelledby="hakkinda" className="gutter grid gap-y-14 pt-24 pb-24 md:grid-cols-12 md:gap-x-8 md:pt-36 md:pb-40">
+    <section aria-labelledby="hakkinda" className="gutter grid gap-y-12 pt-24 pb-20 md:grid-cols-12 md:gap-x-8 md:pt-36 md:pb-28">
       <h2 id="hakkinda" className="sr-only">Proje hakkında</h2>
-      <div className="md:col-span-7">
-        <p className="text-[clamp(1.5rem,2.7vw,2.5rem)] leading-[1.22] font-medium tracking-[-0.025em] text-balance">{lead}</p>
+      <div className="md:col-span-8">
+        <p className="text-[clamp(1.5rem,2.9vw,2.75rem)] leading-[1.2] font-medium tracking-[-0.025em] text-balance">{lead}</p>
         {rest.map((text) => (
-          <p key={text} className="mt-6 max-w-[56ch] text-lg text-pretty text-ink-2 md:mt-8 md:text-xl">{text}</p>
+          <p key={text} className="mt-6 max-w-[58ch] text-lg text-pretty text-ink-2 md:mt-8 md:text-xl">{text}</p>
         ))}
       </div>
-      <div className="flex flex-col items-start gap-8 md:col-span-4 md:col-start-9 md:pt-2">
+      <div className="flex flex-col items-start gap-8 md:col-span-3 md:col-start-10 md:pt-2">
         <dl className="grid gap-8">
           <div>
             <dt className="text-ink-2">Kapsam</dt>
@@ -22,22 +41,16 @@ export function Facts({ project }: { project: Project }) {
           </div>
           {project.role && (
             <div>
-              <dt className="text-ink-2">Rolüm</dt>
+              <dt className="text-ink-2">Rol</dt>
               <dd className="mt-1.5 text-xl leading-snug font-semibold text-pretty">{project.role}</dd>
             </div>
           )}
         </dl>
-        {project.url && (
-          <a
-            href={project.url}
-            target="_blank"
-            rel="noopener"
-            aria-label={`${project.name}: Siteyi aç (yeni sekmede)`}
-            className="group flex h-12 items-center gap-2.5 rounded-full bg-ink px-6 font-semibold whitespace-nowrap text-paper transition-transform duration-200 ease-(--ease-out) active:scale-[0.98]"
-          >
-            Siteyi aç
-            <ArrowUpRight aria-hidden weight="bold" className="transition-transform duration-200 ease-(--ease-out) group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
+        {(project.url || project.giot) && (
+          <div className="flex flex-wrap gap-3">
+            {project.url && <Out solid href={project.url} name={project.name} label="Siteyi aç" />}
+            {project.giot && <Out href={project.giot} name={project.name} label="GIOT'ta gör" />}
+          </div>
         )}
       </div>
     </section>

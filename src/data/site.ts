@@ -4,12 +4,13 @@ const url = (process.env.NEXT_PUBLIC_SITE_URL || (host ? `https://${host}` : "ht
 
 export const site = {
   url,
+  brand: "yigito",
   name: "Yiğit Gümüş",
-  title: "Yiğit Gümüş | Backend mühendisi ve girişimci",
-  description: "Yiğit Gümüş'ün portfolyosu. Leash, We Bang Hard, Feasm, Mentiqo ve diğer işler.",
-  intro: "Backend mühendisi ve girişimciyim. Ürünlerin sunucusunu, altyapısını ve Android uygulamasını yazıyorum.",
+  title: "yigito | Ürün, marka ve yazılım stüdyosu",
+  description: "yigito, Yiğit Gümüş'ün stüdyosu. Leash, We Bang Hard, Axion, Feasm, Mentiqo ve diğer işler.",
+  intro: "Fikirleri ürüne, ürünleri markaya çeviren stüdyo.",
   manifesto:
-    "InfPay'in kurucu ortağıyım, Yıldız Teknik Üniversitesi'nde ekonomi okuyorum. Küçük ekiplerle çalışmayı seviyorum: fikri konuştuğumuz gün kodunu yazmaya, yazdığımız kodu da yayına almaya başlarız.",
+    "Küçük ekiplerle büyük fikirlerin peşinden gidiyoruz. Ürünü tasarlıyor, sunucusundan uygulamasına kadar yazıyor, yayına alıyoruz. Bir iş masaya geldiğinde ilk sorumuz aynı: bunu kullanacak kişi ne hissedecek? Cevabı bulunca başlıyoruz.",
   contact: "https://yigitgumus.tr/contact",
   links: [
     { label: "GitHub", href: "https://github.com/yigitoo" },
@@ -17,11 +18,31 @@ export const site = {
     { label: "X", href: "https://x.com/yigitgumus_" },
   ],
 } as const;
+
+export const pages = [
+  { label: "Projeler", href: "/projeler" },
+  { label: "Hizmetler", href: "/hizmetler" },
+  { label: "Stüdyo", href: "/studyo" },
+  { label: "İletişim", href: "/iletisim" },
+] as const;
+
+/** Stüdyo sayfası */
+export const founder =
+  "yigito'yu Yiğit Gümüş kurdu. InfPay'in kurucu ortağı, Leash'in takım lideri. Yıldız Teknik Üniversitesi'nde ekonomi okuyor, geri kalan zamanda ürün yapıyor.";
+
+export const services = [
+  { name: "Ürün", line: "Fikri konuşur, kapsamı birlikte daraltır, ilk sürümü çıkarırız.", items: ["Ürün tasarımı", "UI/UX", "Prototip"] },
+  { name: "Marka", line: "Logodan görsel sisteme, her yerde aynı sesle konuşan bir kimlik kurarız.", items: ["Marka kimliği", "Logo", "Görsel sistem"] },
+  { name: "Web", line: "Hızlı açılan, kaydırdıkça canlanan siteler ve web uygulamaları yazarız.", items: ["Website", "Web uygulaması", "Hareket tasarımı"] },
+  { name: "Mobil", line: "Android uygulamalarını Kotlin ve Jetpack Compose ile geliştiririz.", items: ["Android", "Kotlin", "Jetpack Compose"] },
+  { name: "Altyapı", line: "Arkadaki servisleri yazar, sunucuya kurar, yayında tutarız.", items: ["Go", "Python", "PostgreSQL", "Docker"] },
+] as const;
+
 /** Sayfa genelinde tek etiket: iletişim niyeti her yerde bu metinle geçer. */
 export const CONTACT_LABEL = "Bana yaz";
 
-/** globals.css'teki açık tema renkleri. CSS değişkeni okunamayan yerler için: simgeler, paylaşım görseli, manifest. */
-export const palette = { paper: "#e4e6e8", ink: "#101215", dot: "#ff4f2e" } as const;
+/** globals.css'teki varsayılan (koyu) tema renkleri. CSS değişkeni okunamayan yerler için: simgeler, paylaşım görseli, manifest. */
+export const palette = { paper: "#17021c", ink: "#f3eef6", dot: "#ff1700" } as const;
 
 /** Arama motorları için kişi bilgisi. Yalnızca bu dosyada geçen bilgiler. */
 export const personJsonLd = {
@@ -29,8 +50,8 @@ export const personJsonLd = {
   "@type": "Person",
   name: site.name,
   url: site.url,
-  description: site.intro,
-  jobTitle: "Backend mühendisi",
+  description: founder,
+  jobTitle: "Kurucu",
   worksFor: { "@type": "Organization", name: "InfPay" },
   affiliation: { "@type": "CollegeOrUniversity", name: "Yıldız Teknik Üniversitesi" },
   sameAs: site.links.map((link) => link.href),

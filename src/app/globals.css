@@ -2,26 +2,40 @@
 
 /* z-index ölçeği: içerik 0-9, stage 10, nav 50, tema 60, flood (geçiş) 90 */
 
+/* Palet termal portreden gelir (public/yigito/portre.webp): soğuk mürdümden kızgın kırmızıya */
+@property --dot { syntax: "<color>"; inherits: true; initial-value: #ff1700; }
+
 :root {
-  color-scheme: light;
-  --paper: #e4e6e8;
-  --paper-2: #d7dadd;
-  --ink: #101215;
-  --ink-2: #4a4f56;
-  --line: rgb(16 18 21 / 0.16);
-  --dot: #ff4f2e;
-  --dot-ink: #101215;
+  color-scheme: dark;
+  --heat-red: #ff1700;
+  --heat-orange: #fd6a02;
+  --heat-yellow: #fee001;
+  --heat-green: #1fda3e;
+  --heat-cyan: #00e3f1;
+  --heat-blue: #2b39f2;
+  --cold: #200426;
+  --paper: #17021c;
+  --paper-2: #290948;
+  --ink: #f3eef6;
+  --ink-2: #b9a9c4;
+  --line: rgb(243 238 246 / 0.18);
+  /* Gezen noktanın rengi: Heat.tsx sayfa ilerledikçe kırmızıdan camgöbeğine kaydırır. --heat-deep açık temanın koyu tonlarıdır. */
+  --heat: var(--heat-red);
+  --heat-deep: var(--heat-red);
+  --dot: var(--heat);
+  --dot-ink: #200426;
   --gutter: clamp(1.25rem, 4vw, 4rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
 }
-[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #111316;
-  --paper-2: #1b1e22;
-  --ink: #eceef0;
-  --ink-2: #a3a9b1;
-  --line: rgb(236 238 240 / 0.18);
+[data-theme="light"] {
+  color-scheme: light;
+  --dot: var(--heat-deep);
+  --paper: #efecf3;
+  --paper-2: #e0dae8;
+  --ink: #200426;
+  --ink-2: #5f4a69;
+  --line: rgb(32 4 38 / 0.16);
 }
 
 @theme inline {
