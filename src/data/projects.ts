@@ -112,7 +112,7 @@ export const projects: Project[] = [
     name: "Mentiqo",
     line: "Kitap özetlerini okuyup dinlediğin uygulama.",
     scope: ["Marka Kimliği", "Logo", "UI/UX"],
-    role: "Web platformu",
+    role: "CTO, 4 ay",
     body: [
       "Mentiqo, yapay zekâ destekli kitap özetlerini üç farklı seviyede okumaya ve dinlemeye açan bir uygulama. Türkçe ve İngilizce, iPhone ve Android'de.",
       "Web platformunu sıfırdan geliştirdik.",
