@@ -2,9 +2,11 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, type ComponentProps, type MouseEvent } from "react";
 import { gsap } from "@/lib/gsap";
-import { getLenis } from "./SmoothScroll";
+import { getLenis, scrollToTarget } from "./SmoothScroll";
 
-type Go = (href: string, color: string, at?: { x: number; y: number }) => void;
+type Point = { x: number; y: number };
+/** onCovered yalnızca aynı sayfadaki bir yere gidilirken, ekran tamamen örtüldüğünde çağrılır */
+type Go = (href: string, color: string, at?: Point, onCovered?: () => void) => void;
 const FloodContext = createContext<Go>(() => {});
 export const useFlood = () => useContext(FloodContext);
 
@@ -12,29 +14,43 @@ export const useFlood = () => useContext(FloodContext);
 export function FloodProvider({ children }: { children: React.ReactNode }) {
   const dot = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
+  const rescue = useRef<gsap.core.Tween>(null);
   const router = useRouter();
   const pathname = usePathname();
 
   const go = useCallback<Go>(
-    (href, color, at) => {
-      const [path] = href.split("#");
-      if (busy.current || path === pathname) return;
+    (href, color, at, onCovered) => {
+      const [path, hash] = href.split("#");
+      const here = path === pathname;
+      if (busy.current || (here && hash === undefined && pathname !== "/")) return;
+      const land = () => {
+        if (!here) return router.push(href);
+        onCovered?.();
+        getLenis()?.start();
+        const el = hash ? document.getElementById(hash) : null;
+        if (el) el.scrollIntoView({ behavior: "instant" });
+        else window.scrollTo(0, 0);
+        // Adreste eski bir çapa kalırsa yenileme ziyaretçiyi oraya geri çeker
+        history.replaceState(history.state, "", path);
+        setTimeout(release, 150);
+      };
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduce || !dot.current) return router.push(href);
+      if (reduce || !dot.current) return land();
       busy.current = true;
       getLenis()?.stop();
       const x = at?.x ?? innerWidth / 2;
       const y = at?.y ?? innerHeight / 2;
       const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 8;
+      gsap.killTweensOf(dot.current);
       gsap.set(dot.current, { backgroundColor: color, autoAlpha: 1, clipPath: `circle(0px at ${x}px ${y}px)` });
       gsap.to(dot.current, {
         clipPath: `circle(${r}px at ${x}px ${y}px)`,
         duration: 0.75,
         ease: "inOut",
-        onComplete: () => router.push(href),
+        onComplete: land,
       });
       // Rota yüklenemezse perde ekranda kalmasın
-      gsap.delayedCall(6, () => busy.current && release());
+      rescue.current = gsap.delayedCall(6, release);
     },
     [pathname, router],
   );
@@ -42,6 +58,7 @@ export function FloodProvider({ children }: { children: React.ReactNode }) {
   const release = () => {
     if (!busy.current || !dot.current) return;
     busy.current = false;
+    rescue.current?.kill();
     getLenis()?.start();
     gsap.to(dot.current, { autoAlpha: 0, duration: 0.45, ease: "none" });
   };
@@ -64,17 +81,39 @@ export function FloodProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+export const middle = (el: Element): Point => {
+  const b = el.getBoundingClientRect();
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+};
+const modified = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
+
+/**
+ * Ana sayfadaki bir yere gider ("#iletisim" ya da başı için ""). Yakınsa kaydırır; uzaksa aradaki
+ * bütün renkler parlamasın diye basılan yerden kâğıt rengi açılır.
+ */
+export function useTravel() {
+  const go = useFlood();
+  const pathname = usePathname();
+  return (e: MouseEvent<HTMLElement>, target: string, { cover = false, onCovered }: { cover?: boolean; onCovered?: () => void } = {}) => {
+    if (modified(e)) return;
+    e.preventDefault();
+    const el = target ? document.querySelector(target) : null;
+    const distance = el ? el.getBoundingClientRect().top : -window.scrollY;
+    if (pathname === "/" && !cover && Math.abs(distance) < innerHeight * 1.5) return scrollToTarget(target || 0);
+    go(`/${target}`, "var(--paper)", middle(e.currentTarget), onCovered);
+  };
+}
+
 /** Flood geçişli bağlantı. Yeni sekme, orta tık ve klavye davranışı korunur. */
 export function FloodLink({ href, color, onClick, ...rest }: ComponentProps<"a"> & { href: string; color: string }) {
   const go = useFlood();
   const router = useRouter();
   const handle = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (e.defaultPrevented || modified(e)) return;
     e.preventDefault();
-    const b = e.currentTarget.getBoundingClientRect();
     const keyboard = e.detail === 0;
-    go(href, color, keyboard ? { x: b.x + b.width / 2, y: b.y + b.height / 2 } : { x: e.clientX, y: e.clientY });
+    go(href, color, keyboard ? middle(e.currentTarget) : { x: e.clientX, y: e.clientY });
   };
   return <a href={href} onClick={handle} onPointerEnter={() => router.prefetch(href)} {...rest} />;
 }

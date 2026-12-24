@@ -1,0 +1,68 @@
+/* Temel hâl durağandır (JS yok ya da hareket azaltılmış): nokta zaten i'nin üstündedir, cümle sıradan bir noktayla biter. */
+.track { position: relative; }
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: 5.5rem;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.invite { font-size: min(12.4vw, 5rem); max-width: 9.5em; }
+.period {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: 0.07em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.actions { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: 1.5rem; }
+.links { display: flex; flex-direction: column; font-size: 1.75rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.2; }
+.link { display: inline-flex; align-items: center; gap: 0.2em; min-height: 2.75rem; transition: color 200ms var(--ease-out); }
+.arrow { width: 0.7em; height: 0.7em; transition: transform 200ms var(--ease-out); }
+@media (hover: hover) {
+  .links:hover .link:not(:hover) { color: var(--ink-2); }
+  .link:hover .arrow { transform: translate(0.14em, -0.14em); }
+}
+
+/* Mobil: iki kelime de tam genişliğe yaslanır. Üstteki boşluk noktanın yoludur. */
+.wordmark { margin-top: auto; padding-top: 3.75rem; }
+.wordmark svg { display: block; width: 100%; height: auto; overflow: visible; fill: currentColor; }
+.wordmark svg + svg { margin-top: -1%; }
+
+.layer { display: none; }
+
+@media (min-width: 768px) {
+  /* Birimler: yiğit 427, boşluk 46, gümüş 692. İçerik sütunu gümüş'ün g'siyle hizalı, solu noktaya kalır. */
+  .panel { --col: 40.6%; padding-top: clamp(5rem, 12.5svh, 7rem); }
+  .invite { font-size: min(7vw, 11.5svh); }
+  .actions { margin-top: clamp(3.5rem, 11svh, 9rem); margin-left: var(--col); gap: 1.5rem; }
+  .links { flex-direction: row; gap: 1.1em; }
+  .wordmark { display: flex; justify-content: space-between; padding-top: clamp(1.5rem, 5svh, 3rem); }
+  .wordmark svg { width: 36.65%; }
+  .wordmark svg + svg { width: 59.4%; margin-top: 0; }
+}
+/* Dik tablet: boşluğu başlık ve bağlantılar doldurur */
+@media (min-width: 768px) and (max-aspect-ratio: 1) {
+  .invite { font-size: 10.4vw; }
+  .actions { margin-top: 15svh; }
+  .links { font-size: 2.125rem; }
+}
+/* Alçak telefon ekranı: bağlantılar tek sıra. Sıra, noktanın indiği sağ şeride taşmaz. */
+@media (max-width: 767px) and (max-height: 780px) {
+  .links { flex-direction: row; gap: 0.7em; font-size: min(5.1vw, 2rem); }
+}
+@media (min-width: 1100px) {
+  .actions { flex-direction: row; align-items: center; justify-content: space-between; }
+  .links { font-size: clamp(1.75rem, 2.5vw, 2.75rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /* Panel uzun izin sonunda durur ve bottom: 0 ile yukarı çekilir: ekrandan uzunsa önce tamamı kayar, sonra sabitlenir */
+  .track::before { content: ""; display: block; height: 170svh; }
+  .panel { position: sticky; bottom: 0; }
+  .layer { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+}

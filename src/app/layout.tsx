@@ -8,7 +8,16 @@ import "./globals.css";
 
 const mona = Mona_Sans({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-mona", display: "swap" });
 
-export const metadata: Metadata = { title: site.title, description: site.description };
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: site.title, template: `%s | ${site.name}` },
+  description: site.description,
+  authors: [{ name: site.name, url: site.url }],
+  // "./" her sayfada o sayfanın kendi adresine çözülür
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", locale: "tr_TR", siteName: site.name, url: "./" },
+  twitter: { card: "summary_large_image", creator: "@yigitgumus_" },
+};
 export const viewport: Viewport = { viewportFit: "cover" };
 
 // İlk boyamadan önce temayı uygular, böylece açılışta renk sıçraması olmaz

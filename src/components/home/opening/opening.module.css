@@ -1,0 +1,65 @@
+/* Temel hâl durağandır (JS yok ya da hareket azaltılmış). Kaydırma sahnesi yalnızca aşağıdaki medya sorgusunda kurulur. */
+
+/* Mobil: iki kelime de tam genişliğe yaslanır */
+.word { display: block; height: auto; overflow: visible; fill: currentColor; }
+.word { width: 100%; }
+.word + .word { margin-top: 2.5%; }
+
+.manifesto {
+  font-size: clamp(1.5rem, min(6.6vw, 4.1svh), 2.5rem);
+  font-weight: 650;
+  font-stretch: 106%;
+  letter-spacing: -0.03em;
+  line-height: 1.16;
+  text-wrap: pretty;
+}
+.manifestoColumn { padding-left: 2.25rem; }
+
+@media (min-width: 768px) {
+  /* Aynı ölçek (427 ve 692 birim). gümüş, ğ'nin kuyruğunun sağına girer: 294 birim sağda, 140 birim aşağıda */
+  .hero { --lockup: min(100%, max(26rem, (100svh - 24rem) * 2.9)); }
+  .lockup { width: var(--lockup); }
+  .word { width: 43.3%; }
+  .word + .word { width: 70.2%; margin-left: 29.8%; margin-top: -4.4%; }
+  .column { padding-left: calc(var(--lockup) * 0.298); }
+  .manifestoColumn { padding-left: 29.8%; }
+  .manifesto { font-size: min(3.75vw, 6.6svh); max-width: 17em; }
+}
+@media (min-width: 1024px) {
+  .hero { --lockup: min(100%, (100svh - 19rem) * 2.9); }
+}
+/* Yatay telefon */
+@media (min-width: 640px) and (max-height: 500px) {
+  .hero { --lockup: 24rem; padding-top: 3.5rem; padding-bottom: 1.25rem; }
+  .lockup { width: var(--lockup); }
+  .column { padding-top: 1.25rem; }
+}
+
+.period {
+  display: inline-block;
+  width: 0.235em;
+  height: 0.235em;
+  margin-left: 0.05em;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.panel { padding-block: 7rem; }
+.layer { display: none; }
+.edge { height: 4rem; }
+.section { position: relative; background: var(--paper); }
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /* Sahnenin (10) üstünde başlar, ekran boyanınca useOpeningMotion altına indirir */
+  .section { z-index: 11; }
+  .track { height: 340svh; }
+  .panel { position: sticky; top: 0; height: 100svh; padding-block: 0; display: grid; align-items: center; }
+  .layer { display: block; position: absolute; inset: 0; pointer-events: none; }
+  /* lvh: mobil adres çubuğu kapanınca altta boyanmamış şerit kalmasın. 4px pay: kesirli kaydırmada üstte ve dikişte ince çizgi görünmesin */
+  .layer { inset: -4px 0; }
+  .layer svg { position: sticky; top: -4px; display: block; width: 100%; height: calc(100lvh + 8px); }
+  .edge { display: none; }
+}
+
+/* İlk açılış: işaretler ve metin ilk boyamadan itibaren gizli. JS gelmezse 4 sn sonra kendiliğinden görünür. */
+:global(html[data-intro]) .introHidden { opacity: 0; animation: show 1ms 4s forwards; }
+@keyframes show { to { opacity: 1; } }

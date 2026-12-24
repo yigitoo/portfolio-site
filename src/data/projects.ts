@@ -12,7 +12,7 @@ export type Project = {
   color: string;
   /** Renk üzerindeki yazı */
   ink: string;
-  /** Düz renk yerine kullanılan zemin (varsa) */
+  /** Logonun kendi zemini (varsa): düz rengin üstüne açılır */
   background?: string;
   url?: string;
   shots?: { src: string; alt: string; width: number; height: number }[];
@@ -40,6 +40,7 @@ export const projects: Project[] = [
     scope: ["Marka Kimliği", "Logo", "Website"],
     body: ["AIE, İstanbul'dan çıkan bağımsız bir oyun stüdyosu. Stüdyonun App Store'da yayında olan oyunları arasında PENGBALL ve TILT var."],
     color: "#0D1224",
+    background: "radial-gradient(ellipse 62% 72% at 50% 44%, #1b2656 0%, #17214a 26%, #131b3c 55%, #101630 78%, #0d1224 100%)",
     ink: "#EAF6FF",
   },
   {
@@ -52,6 +53,10 @@ export const projects: Project[] = [
     color: "#FED709",
     ink: "#101215",
     url: "https://webanghard.com",
+    shots: [
+      { src: "/shots/wbh-ana-sayfa.webp", alt: "We Bang Hard ana sayfası: sarı zeminde WBH logosu, yanında haber, Radar, soru-cevap ve atölye bölümlerinin simgeleri", width: 2880, height: 1800 },
+      { src: "/shots/wbh-haberler-mobil.webp", alt: "We Bang Hard haber sayfasının telefon görünümü: haftanın haber seçkisi ve Akış kartı", width: 780, height: 1688 },
+    ],
   },
   {
     slug: "feasm",
@@ -62,6 +67,9 @@ export const projects: Project[] = [
     color: "#EB0735",
     ink: "#FFFFFF",
     url: "https://feasm.com",
+    shots: [
+      { src: "/shots/feasm-giris-mobil.webp", alt: "Feasm giriş ekranının telefon görünümü: giriş, daha fazla ve işletme ekleme düğmeleri", width: 780, height: 1688 },
+    ],
   },
   {
     slug: "giot",
@@ -84,8 +92,22 @@ export const projects: Project[] = [
       "Web platformunu sıfırdan geliştirdim.",
     ],
     color: "#F3E6F4",
+    background: [
+      "radial-gradient(46% 62% at 24% 0%, rgb(243 208 230 / 0.95), rgb(243 208 230 / 0))",
+      "radial-gradient(44% 66% at 48% 0%, rgb(226 212 246 / 0.95), rgb(226 212 246 / 0))",
+      "radial-gradient(40% 60% at 70% 6%, rgb(232 238 254 / 0.9), rgb(232 238 254 / 0))",
+      "radial-gradient(38% 60% at 0% 6%, rgb(253 238 234 / 1), rgb(253 238 234 / 0))",
+      "radial-gradient(46% 54% at 6% 100%, rgb(234 226 250 / 1), rgb(234 226 250 / 0))",
+      "radial-gradient(36% 58% at 100% 88%, rgb(247 224 236 / 1), rgb(247 224 236 / 0))",
+      "linear-gradient(#fdfcfe, #fdfcfe)",
+    ].join(", "),
     ink: "#101215",
     url: "https://thementiqo.com",
+    shots: [
+      { src: "/shots/mentiqo-ana-sayfa.webp", alt: "Mentiqo ana sayfası: “Kısa sürede daha çok anla.” başlığı ve uygulamadan iki telefon ekranı", width: 2880, height: 1800 },
+      { src: "/shots/mentiqo-ana-sayfa-mobil.webp", alt: "Mentiqo ana sayfasının telefon görünümü", width: 780, height: 1688 },
+      { src: "/shots/mentiqo-hedefler.webp", alt: "Mentiqo’da hedefe göre kitap seçme bölümü: alışkanlık, psikoloji ve liderlik başlıkları", width: 2880, height: 1800 },
+    ],
   },
 ];
 

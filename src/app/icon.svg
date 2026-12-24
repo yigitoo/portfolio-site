@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .stem { fill: #101215 }
+    @media (prefers-color-scheme: dark) { .stem { fill: #eceef0 } }
+  </style>
+  <!-- name-glyphs.json: ilk i. Gövde 16 pikselde okunsun diye kısaltıldı ve piksel ızgarasına oturtuldu. -->
+  <path class="stem" d="M10 14h12v18H10z"/>
+  <path fill="#ff4f2e" transform="translate(-31.008 48.680) scale(0.32)" d="M147-118.6Q137.8-118.6 132.7-122.7Q127.6-126.8 127.6-133.8Q127.6-141.2 133-145.1Q138.4-149 147-149Q156.2-149 161.2-144.9Q166.2-140.8 166.2-133.8Q166.2-126.2 160.9-122.4Q155.6-118.6 147-118.6"/>
+</svg>

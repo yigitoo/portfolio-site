@@ -8,10 +8,16 @@ let lenis: Lenis | null = null;
 /** Çalışan Lenis örneği; hareket azaltılmışsa null döner. */
 export const getLenis = () => lenis;
 
+/** Süre mesafeyle uzar: aradaki sahneler gözün takip edebileceği hızda geçer. */
 export function scrollToTarget(target: string | number) {
-  if (lenis) lenis.scrollTo(target, { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });
-  else if (typeof target === "number") window.scrollTo(0, target);
-  else document.querySelector(target)?.scrollIntoView();
+  const el = typeof target === "string" ? document.querySelector(target) : null;
+  if (!lenis) return el ? el.scrollIntoView() : window.scrollTo(0, Number(target) || 0);
+  const top = el ? el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop) : Number(target) - window.scrollY;
+  const screens = Math.abs(top) / innerHeight;
+  lenis.scrollTo(el instanceof HTMLElement ? el : Number(target), {
+    duration: Math.min(4, 0.9 + 0.6 * screens),
+    easing: (t) => (1 - Math.cos(Math.PI * t)) / 2,
+  });
 }
 
 export function SmoothScroll() {

@@ -1,0 +1,183 @@
+/*
+ * Temel stil hareketsiz sürümdür: JS yoksa ya da hareket azaltılmışsa her şey açık ve okunur durur.
+ * Hareketli düzen iki değişkenle kurulur, ikisini de useCraftMotion yazar:
+ *   --open  satırın açıklığı (0-1), --above üstündeki satırların toplam açıklığı (0-1)
+ */
+.section {
+  position: relative;
+}
+.panel {
+  container-type: inline-size;
+  padding-block: clamp(5rem, 14svh, 9rem);
+}
+.title {
+  font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.stack {
+  --size: 19.4cqi;
+  --step: calc(var(--size) * 1.04);
+  position: relative;
+  margin-top: clamp(1rem, 4.5svh, 3rem);
+}
+.row {
+  position: relative;
+  padding-bottom: 2.75rem;
+}
+.word {
+  font-size: var(--size);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  white-space: nowrap;
+  text-rendering: geometricPrecision;
+}
+.word span {
+  display: inline-block;
+}
+.end {
+  display: inline-block;
+}
+.dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--size) * 0.17);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dot);
+  visibility: hidden;
+  pointer-events: none;
+}
+.row:last-child .end {
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.085em;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.detail {
+  padding-top: 0.75rem;
+}
+.line {
+  max-width: 26em;
+  font-size: clamp(1.125rem, 0.75rem + 1.1cqi, 1.75rem);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.tools {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1.125rem;
+}
+.tools svg {
+  width: clamp(1.75rem, 1.25rem + 1.1cqi, 2.25rem);
+  height: auto;
+}
+
+/* Yatay ekran: ayrıntı kelimenin sağında */
+@media (min-width: 640px) and (orientation: landscape) {
+  .stack {
+    --chrome: clamp(9rem, 24svh, 13rem);
+    --size: min(12.6cqi, calc((100svh - var(--chrome)) / 4.16));
+  }
+  .row {
+    padding-bottom: 0;
+  }
+  .detail {
+    position: absolute;
+    inset: 0 0 0 calc(var(--size) * 5.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 0;
+  }
+  .line {
+    font-size: clamp(1rem, 1.5cqi, 1.625rem);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .section {
+    height: 330svh;
+  }
+  .panel {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(3.25rem, 9svh, 4.5rem) 1.5rem;
+    overflow: clip;
+  }
+  .stack {
+    --room: clamp(11.25rem, 25cqi, 15rem);
+    --size: min(19.4cqi, calc((100svh - 22.5rem) / 4.16));
+    height: calc(var(--step) * 4 + var(--room));
+  }
+  .row {
+    height: var(--step);
+    padding-bottom: 0;
+    transform: translateY(calc(var(--above) * var(--room)));
+  }
+  .word {
+    font-stretch: calc(75% + 50% * var(--open));
+    opacity: calc(0.5 + 0.5 * var(--open));
+    contain: layout style;
+  }
+  .word span {
+    cursor: default;
+  }
+  .row:last-child .end {
+    width: 0;
+    height: 0;
+    margin: 0;
+  }
+  /* Alttaki satır kapandıkça ayrıntının üstünü örter, açıldıkça çekilir */
+  .detail {
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--room);
+    clip-path: inset(0 0 calc((1 - var(--open)) * 100%) 0);
+    opacity: clamp(0, var(--open) * 2.5 - 1.5, 1);
+  }
+
+  @media (min-width: 640px) and (orientation: landscape) {
+    .stack {
+      --room: 0px;
+      --size: min(12.6cqi, calc((100svh - var(--chrome)) / 4.16));
+    }
+    .detail {
+      inset: 0 0 0 calc(var(--size) * 5.3);
+      height: auto;
+      clip-path: none;
+    }
+
+    /* Fare: bölüm sabitlenmez, satırı imleç seçer. Kapalı satırların logoları soluk durur. */
+    @media (hover: hover) and (pointer: fine) {
+      .section {
+        height: auto;
+      }
+      .panel {
+        position: relative;
+        height: auto;
+        min-height: 100svh;
+      }
+      .detail {
+        opacity: 1;
+      }
+      .line {
+        opacity: clamp(0, var(--open) * 2.5 - 1.5, 1);
+        transform: translateY(calc((1 - var(--open)) * 0.75rem));
+      }
+      .tools {
+        opacity: calc(0.5 + 0.5 * var(--open));
+        transform: translateY(calc((1 - var(--open)) * -2.4rem));
+      }
+    }
+  }
+}
