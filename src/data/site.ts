@@ -10,7 +10,7 @@ export const site = {
   description: "Yiğit Gümüş'ün işleri: Leash, We Bang Hard, Axion, Feasm, Mentiqo ve diğerleri.",
   intro: "Fikirleri ürüne, ürünleri markaya çeviriyoruz.",
   manifesto:
-    "Küçük ekiplerle büyük fikirlerin peşinden gidiyoruz. Ürünü tasarlıyor, sunucusundan uygulamasına kadar yazıyor, yayına alıyoruz. Bir iş masaya geldiğinde ilk sorumuz aynı: bunu kullanacak kişi ne hissedecek? Cevabı bulunca başlıyoruz.",
+    "Bir iş masaya geldiğinde ilk sorumuz aynı: bunu kullanacak kişi ne hissedecek? Cevabı bulunca başlıyoruz.",
   contact: "/iletisim",
   links: [
     { label: "GitHub", href: "https://github.com/yigitoo" },
@@ -27,15 +27,14 @@ export const pages = [
 ] as const;
 
 /** Hakkında sayfası */
-export const about =
-  "yigito, Yiğit Gümüş'ün kullandığı ad. InfPay'in kurucu ortağı, Leash'in takım lideri. Yıldız Teknik Üniversitesi'nde ekonomi okuyor, geri kalan zamanda ürün yapıyor.";
+export const about = "InfPay kurucu ortağı, Leash takım lideri. Yıldız Teknik'te ekonomi okuyor.";
 
 export const services = [
-  { name: "Ürün", line: "Fikri konuşur, kapsamı birlikte daraltır, ilk sürümü çıkarırız.", items: ["Ürün tasarımı", "UI/UX", "Prototip"] },
-  { name: "Marka", line: "Logodan görsel sisteme, her yerde aynı sesle konuşan bir kimlik kurarız.", items: ["Marka kimliği", "Logo", "Görsel sistem"] },
-  { name: "Web", line: "Hızlı açılan, kaydırdıkça canlanan siteler ve web uygulamaları yazarız.", items: ["Website", "Web uygulaması", "Hareket tasarımı"] },
-  { name: "Mobil", line: "Android uygulamalarını Kotlin ve Jetpack Compose ile geliştiririz.", items: ["Android", "Kotlin", "Jetpack Compose"] },
-  { name: "Altyapı", line: "Arkadaki servisleri yazar, sunucuya kurar, yayında tutarız.", items: ["Go", "Python", "PostgreSQL", "Docker"] },
+  { name: "Ürün", line: "Fikri konuşur, ilk sürümü çıkarırız.", items: ["Ürün tasarımı", "UI/UX", "Prototip"] },
+  { name: "Marka", line: "Her yerde aynı sesle konuşan kimlikler.", items: ["Marka kimliği", "Logo", "Görsel sistem"] },
+  { name: "Web", line: "Kaydırdıkça canlanan siteler.", items: ["Website", "Web uygulaması", "Hareket tasarımı"] },
+  { name: "Mobil", line: "Cebinde taşımak isteyeceğin uygulamalar.", items: ["Uygulama tasarımı", "Geliştirme", "Yayın"] },
+  { name: "Altyapı", line: "Görünmeyen ama hep çalışan taraf.", items: ["Sunucu", "Veri", "Yayın ve bakım"] },
 ] as const;
 
 /** Sayfa genelinde tek etiket: iletişim niyeti her yerde bu metinle geçer. */
