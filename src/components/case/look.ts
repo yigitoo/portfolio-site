@@ -12,6 +12,7 @@ export const looks: Record<Slug, Look> = {
   aie: { width: 59.9, mark: "#6ED6FB" },
   wbh: { width: 100 },
   axion: { width: 44.3 },
+  sowat: { width: 128 },
   akis: { width: 137 },
   feasm: { width: 143 },
   giot: { width: 84 },

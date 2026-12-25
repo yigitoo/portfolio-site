@@ -7,6 +7,7 @@ import { FeasmScene } from "@/components/scenes/feasm";
 import { GiotScene } from "@/components/scenes/giot";
 import { LeashScene } from "@/components/scenes/leash";
 import { MentiqoScene } from "@/components/scenes/mentiqo";
+import { SowatScene } from "@/components/scenes/sowat";
 import type { SceneHandle, SceneProps } from "@/components/scenes/types";
 import { WbhScene } from "@/components/scenes/wbh";
 import { projects, type Slug } from "@/data/projects";
@@ -23,6 +24,7 @@ const SCENES: Record<Slug, ComponentType<SceneProps>> = {
   wbh: WbhScene,
   axion: AxionScene,
   akis: AkisScene,
+  sowat: SowatScene,
   feasm: FeasmScene,
   giot: GiotScene,
   mentiqo: MentiqoScene,

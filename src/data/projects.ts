@@ -1,4 +1,4 @@
-export type Slug = "leash" | "aie" | "wbh" | "axion" | "akis" | "feasm" | "giot" | "mentiqo";
+export type Slug = "leash" | "aie" | "wbh" | "sowat" | "axion" | "akis" | "feasm" | "giot" | "mentiqo";
 
 export type Project = {
   slug: Slug;
@@ -89,6 +89,21 @@ export const projects: Project[] = [
     shots: [
       { src: "/shots/wbh-ana-sayfa.webp", alt: "We Bang Hard ana sayfası: sarı zeminde WBH logosu, yanında haber, Radar, soru-cevap ve atölye bölümlerinin simgeleri", width: 2880, height: 1800 },
       { src: "/shots/wbh-haberler-mobil.webp", alt: "We Bang Hard haber sayfasının telefon görünümü: haftanın haber seçkisi ve Akış kartı", width: 780, height: 1688 },
+    ],
+  },
+  {
+    slug: "sowat",
+    name: "soWAT",
+    line: "Work and Travel'a birlikte gidecek öğrencileri buluşturan uygulama.",
+    scope: ["Yazılım", "Mobil", "Website"],
+    role: "Kurucu ortak",
+    body: ["Öğrenciler ekibini kuruyor, şirketleri yan yana karşılaştırıyor, süreci adım adım takip ediyor.", "App Store ve Google Play'de."],
+    color: "#0A1D3D",
+    ink: "#FFFFFF",
+    url: "https://sowat.yigito.com",
+    shots: [
+      { src: "/shots/sowat-ana-sayfa.webp", alt: "soWAT ana sayfası: “Work and Travel'a ekibinle indirimli git.” başlığı, gün batımında yolda yürüyen dört öğrenci ve uygulamadan iki telefon ekranı", width: 2880, height: 1800 },
+      { src: "/shots/sowat-ana-sayfa-mobil.webp", alt: "soWAT ana sayfasının telefon görünümü", width: 780, height: 1688 },
     ],
   },
   {

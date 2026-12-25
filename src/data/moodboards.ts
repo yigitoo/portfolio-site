@@ -56,6 +56,15 @@ export const moodboards: Record<Slug, Tile[]> = {
     { src: "/moodboard/akis/6-birlikte.webp", title: "Birlikte", alt: "Gün batımında kollarını birbirine dolamış bir grup insan, aralarında dolaşan ince ışık çizgileri", width: 1536, height: 1024 },
     { src: "/moodboard/akis/7-logo-yapisi.webp", title: "Logo yapısı", alt: "Akış logosunun yapısı: kılavuz çizgileri üzerinde işaretin ve adın ölçüleri", width: 1368, height: 536 },
   ],
+  sowat: [
+    { src: "/moodboard/sowat/1-ekip.webp", title: "Ekip", alt: "Suyun kenarında kol kola oturan beş öğrenci, arkadan; karşılarında Özgürlük Heykeli ve New York silueti", width: 1633, height: 963 },
+    { src: "/moodboard/sowat/2-afis.webp", title: "Afiş", alt: "soWAT afişi: gün batımında New York silueti üzerinde “Work and Travel yolculuğun, birlikte.” yazısı", width: 1200, height: 1500, whole: true },
+    { src: "/moodboard/sowat/3-simge.webp", title: "Simge", alt: "Kırmızı zeminde lacivert soWAT simgesi: içinde yıldız olan beyaz O harfi", width: 1400, height: 1400 },
+    { src: "/moodboard/sowat/4-desen.webp", title: "Desen", alt: "Lacivert, kırmızı ve beyaz karelerde yıldızlı O, yıldız ve çift şeritten oluşan soWAT deseni", width: 1500, height: 1500, whole: true },
+    { src: "/moodboard/sowat/5-rozet.webp", title: "Rozet", alt: "Yuvarlak soWAT rozeti: çevresinde Work, Travel, Experience yazıları, ortasında yıldızlı SO ve kırmızı şeritler", width: 1600, height: 1200, whole: true },
+    { src: "/moodboard/sowat/6-new-york.webp", title: "New York", alt: "Gün batımında ışıkları yanan New York silueti, gökyüzünde beyaz soWAT logosu", width: 1920, height: 1080, whole: true },
+    { src: "/moodboard/sowat/7-logo-yapisi.webp", title: "Logo yapısı", alt: "Lacivert zeminde soWAT logosu, kılavuz çizgileri ve yıldızı ortalayan çember", width: 2400, height: 1350, whole: true },
+  ],
   feasm: [
     { src: "/moodboard/feasm/6-foto-masa.webp", title: "Kâğıt çanta ve bardak", alt: "Pencere önündeki masada Feasm logolu kırmızı kâğıt çanta ve bardak, ısırık biçimli bardak altlıkları ve ısırılmış kurabiye", width: 2000, height: 1334 },
     { src: "/moodboard/feasm/1-masa-seti.webp", title: "Masa seti", alt: "Açık taş zemin üzerinde Feasm masa seti: buruşuk beyaz kese kâğıdı, köşesi ısırılmış kırmızı menü, ısırık kesimli kılıfıyla karton bardak, bardak altlıkları, ödül kartı, peçete ve tahta çatal", width: 2001, height: 1334, whole: true },

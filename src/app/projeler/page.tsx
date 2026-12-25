@@ -35,8 +35,9 @@ const spots: Record<Slug, Spot> = {
   axion: { area: "h-[64svh] md:col-span-7 md:h-[62svh]", logo: "w-[min(34%,34svh)]", share: 58 },
   wbh: { area: "h-[56svh] md:col-span-8 md:h-[74svh]", logo: "w-[min(54%,80svh)]", share: 67 },
   feasm: { area: "h-[80svh] md:col-span-4 md:col-start-9 md:row-[4/span_2] md:h-auto", logo: "w-[62%]", image: true, tile: 5, share: 33 },
-  akis: { area: "h-[56svh] md:col-span-8 md:h-[62svh]", logo: "w-[min(58%,84svh)]", share: 67 },
-  mentiqo: { area: "h-[64svh] md:col-span-12 md:h-[80svh]", logo: "w-[min(62%,110svh)]", share: 100 },
+  sowat: { area: "h-[56svh] md:col-span-8 md:h-[62svh]", logo: "w-[min(56%,84svh)]", share: 67 },
+  akis: { area: "h-[56svh] md:col-span-5 md:h-[74svh]", logo: "w-[min(66%,84svh)]", share: 42 },
+  mentiqo: { area: "h-[64svh] md:col-span-7 md:h-[74svh]", logo: "w-[min(68%,110svh)]", share: 58 },
 };
 
 function Field({ project, priority }: { project: Project; priority: boolean }) {

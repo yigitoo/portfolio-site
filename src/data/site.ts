@@ -6,7 +6,7 @@ export const site = {
   brand: "yigito",
   name: "Yiğit Gümüş",
   title: "yigito | Ürün, marka ve yazılım",
-  description: "Yiğit Gümüş'ün işleri: Leash, GIOT, Axion, We Bang Hard, Feasm, Akış, Mentiqo ve diğerleri.",
+  description: "Yiğit Gümüş'ün işleri: Leash, GIOT, Axion, We Bang Hard, soWAT, Feasm, Akış, Mentiqo ve diğerleri.",
   intro: "Fikirleri ürüne, ürünleri markaya çeviriyoruz.",
   manifesto:
     "Bir iş masaya geldiğinde ilk sorumuz aynı: bunu kullanacak kişi ne hissedecek? Cevabı bulunca başlıyoruz.",
