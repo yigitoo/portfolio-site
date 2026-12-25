@@ -215,6 +215,13 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
           },
         });
 
+        /** Çizgiye klavyeyle basıldıysa pano yerine oturunca odak projenin bağlantısına geçer: sıradaki Tab geriye gitmez */
+        const focusLink = () => {
+          if (waiting < 0 || Math.abs(tl.time() - restAt(waiting)) > 0.3) return;
+          if (document.activeElement === buttons[waiting]) links[waiting].focus({ preventScroll: true });
+          waiting = -1;
+        };
+
         // Yeniden kurulumda ziyaretçi aynı anda kalır
         const { time, size: before } = resume.current;
         resume.current = { size: sizeOf(section), time };
@@ -228,13 +235,6 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
           cover.style.opacity = "1";
           render();
         };
-        /** Çizgiye klavyeyle basıldıysa pano yerine oturunca odak projenin bağlantısına geçer: sıradaki Tab geriye gitmez */
-        const focusLink = () => {
-          if (waiting < 0 || Math.abs(tl.time() - restAt(waiting)) > 0.3) return;
-          if (document.activeElement === buttons[waiting]) links[waiting].focus({ preventScroll: true });
-          waiting = -1;
-        };
-
         /** Komşu projeye kaydırarak, uzaktakine logodan doğan tek bir renkle gidilir: aradakiler parlayıp geçmez. */
         jump.current = (to, keyboard) => {
           if (travel?.isActive() || portals.length === 0) return;
