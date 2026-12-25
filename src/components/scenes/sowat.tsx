@@ -1,5 +1,5 @@
 "use client";
-import { useImperativeHandle, useRef } from "react";
+import { useId, useImperativeHandle, useRef } from "react";
 import { gsap, REDUCED } from "@/lib/gsap";
 import type { SceneProps } from "./types";
 
@@ -15,7 +15,38 @@ const RED = "#EF151E";
 /** Şeritlerin eğimi: her parça bu çizgi boyunca gelir */
 const SLOPE = -0.17;
 
-/** İki şerit soldan uçak izi gibi geçip yerine oturur, harfler aynı eğimde peşlerinden dizilir. */
+/** Kuyruktaki küçük bayrağın yıldızları */
+const STARS = [[-228, -120], [-212, -120], [-196, -120], [-220, -108], [-204, -108], [-224, -96], [-208, -96], [-192, -96]];
+
+/** Burnu sağa bakar, merkezi (0, 0). Yalnızca giriş sırasında görünür. */
+function Plane() {
+  const id = useId();
+  return (
+    <g data-plane visibility="hidden">
+      {/* Bayrağın şeritleri uçağın izi olur */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path key={i} d={`M-150 ${-32 + i * 13}H${-1250 + Math.abs(i - 2) * 130}L-150 ${-19 + i * 13}Z`} fill={i % 2 ? "#fff" : RED} />
+      ))}
+      <clipPath id={`${id}-fin`}><path d="M-212 -18L-244 -132H-190L-104 -30Z" /></clipPath>
+      <g clipPath={`url(#${id}-fin)`}>
+        <rect x="-250" y="-136" width="150" height="126" fill="#fff" />
+        {[0, 1, 2, 3, 4].map((i) => <rect key={i} x="-250" y={-134 + i * 24} width="150" height="12" fill={RED} />)}
+        <rect x="-250" y="-136" width="66" height="50" fill="#1D4696" />
+        {STARS.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="3.4" fill="#fff" />)}
+      </g>
+      <path d="M-216 -16C-190 -34 -150 -38 -110 -38H130C182 -38 216 -18 224 3C214 24 180 34 130 34H-60C-120 32 -184 12 -216 -16Z" fill="#fff" />
+      <path d="M-190 4C-150 22 -110 34 -60 34H130C180 34 214 24 224 3Z" fill="#1D4696" />
+      <path d="M-200 -4H224L222 6H-186Z" fill={RED} />
+      {Array.from({ length: 13 }, (_, i) => <rect key={i} x={-104 + i * 19} y="-24" width="9" height="11" rx="4" fill="#0A1D3D" />)}
+      <path d="M160 -26H190C198 -22 205 -17 210 -12H160Z" fill="#0A1D3D" />
+      <path d="M-178 -8L-256 -38H-226L-128 -8Z" fill="#C9D6EA" />
+      <rect x="-8" y="38" width="66" height="26" rx="13" fill="#8FA6CC" />
+      <path d="M84 12L-84 112H-46L10 62L-30 12Z" fill="#C9D6EA" />
+    </g>
+  );
+}
+
+/** Kuyruğu bayraklı uçak ekranı boydan boya geçer; harfler ve şeritler çektiği bir afiş gibi peşinden gelip yerine oturur. */
 export function SowatScene({ ref }: SceneProps) {
   const svg = useRef<SVGSVGElement>(null);
   const star = useRef<SVGCircleElement>(null);
@@ -32,6 +63,7 @@ export function SowatScene({ ref }: SceneProps) {
       // 128svh genişlik = 44svh yükseklik (oran 2.91)
       className="block h-auto w-[min(76vw,128svh)] overflow-visible md:w-[min(56vw,860px,128svh)]"
     >
+      <Plane />
       <path data-stripe d={UPPER} fill={RED} />
       <path data-stripe d={LOWER} fill={RED} />
       {[S, O, W, A, T].map((d) => <path key={d} data-letter d={d} />)}
@@ -45,18 +77,32 @@ function depart(svg: SVGSVGElement) {
   const tl = gsap.timeline();
   if (window.matchMedia(REDUCED).matches) return tl.set({}, {}, 1);
   const q = gsap.utils.selector(svg);
+  const plane = q("[data-plane]");
 
   // Ekranın kenarları, logo biriminde
   const unit = () => 1531 / svg.getBoundingClientRect().width;
-  const left = () => -svg.getBoundingClientRect().left * unit() - 660;
-  const right = () => (window.innerWidth - svg.getBoundingClientRect().left) * unit();
+  const left = () => -svg.getBoundingClientRect().left * unit();
+  const right = () => left() + window.innerWidth * unit();
+  /** Uçağın yolu logonun ortasından geçer */
+  const height = (x: number) => 250 + (x - 765) * SLOPE;
+  const from = () => left() - 330;
+  const to = () => right() + 1800;
+  const behind = () => left() - 1540;
 
-  tl.fromTo(q("[data-stripe]"), { x: left, y: () => left() * SLOPE }, { x: 0, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out" }, 0)
+  tl.set(plane, { autoAlpha: 1 }, 0)
     .fromTo(
-      q("[data-letter]"),
-      { x: right, y: () => right() * SLOPE },
-      { x: 0, y: 0, duration: 0.5, stagger: 0.07, ease: "power3.out" },
-      0.18,
+      plane,
+      { x: from, y: () => height(from()), rotation: Math.atan(SLOPE) * (180 / Math.PI), scale: 1.4, svgOrigin: "0 0" },
+      { x: to, y: () => height(to()), duration: 0.8, ease: "none" },
+      0,
+    )
+    // Kaydırma burada durursa uçak ne ekranda ne de yana çekilen sayfada kalır
+    .set(plane, { autoAlpha: 0 }, 0.8)
+    .fromTo(
+      [...q("[data-letter]").reverse(), ...q("[data-stripe]")],
+      { x: behind, y: () => behind() * SLOPE },
+      { x: 0, y: 0, duration: 0.46, stagger: 0.045, ease: "power2.out" },
+      0.26,
     );
   return tl.set({}, {}, 1);
 }
