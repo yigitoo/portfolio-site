@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { cover } from "@/components/studio/fields";
 import { NextPage } from "@/components/studio/NextPage";
 import { Portrait } from "@/components/studio/Portrait";
-import { about, site } from "@/data/site";
+import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: { absolute: `Hakkında | ${site.brand}` },
-  description: `${site.name}. ${about}`,
+  description: site.description,
 };
 
 export default function AboutPage() {

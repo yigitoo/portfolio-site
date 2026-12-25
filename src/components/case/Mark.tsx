@@ -7,7 +7,8 @@ import type { Project } from "@/data/projects";
 export function Mark({ project, className, style }: { project: Project; className?: string; style?: CSSProperties }) {
   const svg = readFileSync(join(process.cwd(), "public/logos", `${project.slug}.svg`), "utf8")
     .replace(/<title>.*?<\/title>/s, "")
-    .replace(/ id="[^"]*"/g, "")
+    // Renk geçişi gibi çizimin içinden çağrılan adlar kalır
+    .replace(/ id="([^"]*)"/g, (all, id, _at, file) => (file.includes(`url(#${id})`) ? all : ""))
     .replace(/ role="img"| aria-label="[^"]*"/g, "");
   return <div aria-hidden className={className} style={style} dangerouslySetInnerHTML={{ __html: svg }} />;
 }

@@ -1,6 +1,7 @@
 "use client";
 import { createRef, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import { AieScene } from "@/components/scenes/aie";
+import { AkisScene } from "@/components/scenes/akis";
 import { AxionScene } from "@/components/scenes/axion";
 import { FeasmScene } from "@/components/scenes/feasm";
 import { GiotScene } from "@/components/scenes/giot";
@@ -21,6 +22,7 @@ const SCENES: Record<Slug, ComponentType<SceneProps>> = {
   aie: AieScene,
   wbh: WbhScene,
   axion: AxionScene,
+  akis: AkisScene,
   feasm: FeasmScene,
   giot: GiotScene,
   mentiqo: MentiqoScene,

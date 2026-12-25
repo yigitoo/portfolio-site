@@ -1,9 +1,9 @@
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
-import { about, site } from "@/data/site";
+import { site } from "@/data/site";
 import s from "./portrait.module.css";
 
-/** Hakkında sayfasının tamamı: ad, tek cümle ve fotoğraf */
+/** Hakkında sayfasının tamamı: ad, bağlantılar ve fotoğraf */
 export function Portrait() {
   const [first, last] = site.name.split(" ");
   return (
@@ -14,7 +14,6 @@ export function Portrait() {
           <span className={s.line}><span>{last}</span></span>
         </h1>
         <div className={s.rest}>
-          <p className={s.about}>{about}</p>
           <ul className={s.links}>
             {site.links.map(({ label, href }) => (
               <li key={label}>

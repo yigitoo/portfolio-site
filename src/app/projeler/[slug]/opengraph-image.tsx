@@ -17,7 +17,8 @@ export default async function ProjectImage({ params }: { params: Promise<{ slug:
   const file = await readFile(join(process.cwd(), "public/logos", `${project.slug}.svg`), "utf8");
   const [, , w, h] = file.match(/viewBox="([^"]*)"/)![1].split(" ").map(Number);
   const scale = Math.min(BOX.width / w, BOX.height / h);
-  const svg = file.replaceAll("currentColor", looks[project.slug].mark ?? project.ink);
+  // Görsel üreticisi Latin-1 dışındaki harfleri (Akış) kabul etmez; etiket burada zaten okunmaz
+  const svg = file.replace(/ aria-label="[^"]*"/, "").replaceAll("currentColor", looks[project.slug].mark ?? project.ink);
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: project.color }}>
       <img alt="" width={w * scale} height={h * scale} src={`data:image/svg+xml,${encodeURIComponent(svg)}`} />

@@ -47,6 +47,15 @@ export const moodboards: Record<Slug, Tile[]> = {
     { src: "/moodboard/axion/7-foto-atolye.webp", title: "Atölye flaması", alt: "Mavi Axion flamasının önünde, atölye tezgâhında küçük bir robot kolu ayarlayan biri, arkadan", width: 1599, height: 2000 },
     { src: "/moodboard/axion/5-logo-yapisi.webp", title: "Logo yapısı", alt: "Axion logosunun kareli zeminde ölçülü teknik çizimi: genişlik 124,2, yükseklik 129,0, yan kenar açısı 14,2 derece; sağda mavi, lacivert ve fildişi zeminde logo kullanımları", width: 2400, height: 1350, whole: true },
   ],
+  akis: [
+    { src: "/moodboard/akis/1-kurdele.webp", title: "Kurdele", alt: "İki elin arasında gerilmiş, turuncudan mora dönen ve Akış işaretinin biçimini alan yarı saydam kurdele", width: 1600, height: 686 },
+    { src: "/moodboard/akis/2-paylasim-tek-akis.webp", title: "Tek akış", alt: "Akış paylaşımı: koyu giysili, güneş gözlüklü bir kadının çevresini saran turuncudan mora kurdele, yanında “İçerik üreticileriyle iş birlikleri, tek bir akışta.” yazısı", width: 720, height: 900 },
+    { src: "/moodboard/akis/3-paylasim-uyum.webp", title: "Uyum", alt: "Akış paylaşımı: siyah kapüşonlu bir erkek ve uyum kartı, üstte “Takipçi sayısı uyum değildir.” yazısı", width: 720, height: 900 },
+    { src: "/moodboard/akis/4-paylasim-kariyer.webp", title: "Kariyer", alt: "Akış paylaşımı: elinde kamera tutan bir kadın ve arkasında kıvrılan kurdele, yanında “Kariyerinin her evresinde Akış seninle.” yazısı", width: 720, height: 900 },
+    { src: "/moodboard/akis/5-eller.webp", title: "Eller", alt: "Turuncu ve pembe ışığın ortasında birbirine uzanan eller", width: 1448, height: 1086 },
+    { src: "/moodboard/akis/6-birlikte.webp", title: "Birlikte", alt: "Gün batımında kollarını birbirine dolamış bir grup insan, aralarında dolaşan ince ışık çizgileri", width: 1536, height: 1024 },
+    { src: "/moodboard/akis/7-logo-yapisi.webp", title: "Logo yapısı", alt: "Akış logosunun yapısı: kılavuz çizgileri üzerinde işaretin ve adın ölçüleri", width: 1368, height: 536 },
+  ],
   feasm: [
     { src: "/moodboard/feasm/6-foto-masa.webp", title: "Kâğıt çanta ve bardak", alt: "Pencere önündeki masada Feasm logolu kırmızı kâğıt çanta ve bardak, ısırık biçimli bardak altlıkları ve ısırılmış kurabiye", width: 2000, height: 1334 },
     { src: "/moodboard/feasm/1-masa-seti.webp", title: "Masa seti", alt: "Açık taş zemin üzerinde Feasm masa seti: buruşuk beyaz kese kâğıdı, köşesi ısırılmış kırmızı menü, ısırık kesimli kılıfıyla karton bardak, bardak altlıkları, ödül kartı, peçete ve tahta çatal", width: 2001, height: 1334, whole: true },

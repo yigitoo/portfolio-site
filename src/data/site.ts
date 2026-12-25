@@ -6,7 +6,7 @@ export const site = {
   brand: "yigito",
   name: "Yiğit Gümüş",
   title: "yigito | Ürün, marka ve yazılım",
-  description: "Yiğit Gümüş'ün işleri: Leash, We Bang Hard, Axion, Feasm, Mentiqo ve diğerleri.",
+  description: "Yiğit Gümüş'ün işleri: Leash, We Bang Hard, Axion, Akış, Feasm, Mentiqo ve diğerleri.",
   intro: "Fikirleri ürüne, ürünleri markaya çeviriyoruz.",
   manifesto:
     "Bir iş masaya geldiğinde ilk sorumuz aynı: bunu kullanacak kişi ne hissedecek? Cevabı bulunca başlıyoruz.",
@@ -24,9 +24,6 @@ export const pages = [
   { label: "Hakkında", href: "/hakkinda" },
   { label: "İletişim", href: "/iletisim" },
 ] as const;
-
-/** Hakkında sayfası */
-export const about = "InfPay kurucu ortağı, Leash takım lideri. Yıldız Teknik'te ekonomi okuyor.";
 
 export const services = [
   { name: "Ürün", line: "Fikri konuşur, ilk sürümü çıkarırız.", items: ["Ürün tasarımı", "UI/UX", "Prototip"] },
@@ -48,8 +45,7 @@ export const personJsonLd = {
   "@type": "Person",
   name: site.name,
   url: site.url,
-  description: about,
-  worksFor: { "@type": "Organization", name: "InfPay" },
+  worksFor: { "@type": "Organization", name: "Akış", url: "https://useakis.com" },
   affiliation: { "@type": "CollegeOrUniversity", name: "Yıldız Teknik Üniversitesi" },
   sameAs: site.links.map((link) => link.href),
 };

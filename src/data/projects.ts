@@ -1,4 +1,4 @@
-export type Slug = "leash" | "aie" | "wbh" | "axion" | "feasm" | "giot" | "mentiqo";
+export type Slug = "leash" | "aie" | "wbh" | "axion" | "akis" | "feasm" | "giot" | "mentiqo";
 
 export type Project = {
   slug: Slug;
@@ -74,6 +74,17 @@ export const projects: Project[] = [
     color: "#004AAD",
     ink: "#FFFCF7",
     url: "https://axion-learn.com",
+  },
+  {
+    slug: "akis",
+    name: "Akış",
+    line: "Markalarla içerik üreticilerini buluşturan platform.",
+    scope: ["Ürün", "Yazılım", "Website"],
+    role: "Kurucu ortak",
+    body: ["Markalar doğru içerik üreticisini bulur, iş birliği ilk mesajdan ödemeye tek yerde yürür.", "Şu an erken erişimde."],
+    color: "#000000",
+    ink: "#FFFFFF",
+    url: "https://useakis.com",
   },
   {
     slug: "feasm",
