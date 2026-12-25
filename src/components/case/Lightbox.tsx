@@ -11,7 +11,7 @@ const SLIDE = { type: "spring", visualDuration: 0.4, bounce: 0 } as const;
 const frame = () => new Promise(requestAnimationFrame);
 
 /** Panodaki görünür parçadan büyük görsele uçuş: başlangıçtaki kayma, ölçek ve kırpma payları */
-type Flight = { x: number; y: number; scale: number; clip: [number, number, number, number]; src: string };
+type Flight = { x: number; y: number; scale: number; clip: [number, number, number, number] };
 
 /**
  * Büyütülen görsel panodaki yerinden kalkar, kapanınca yerine döner. Kutu yerine aynı görseli ölçekleyip
@@ -29,7 +29,6 @@ function measure(link: HTMLElement, figure: HTMLElement, ratio: number): Flight 
     y: top - figure.offsetTop,
     scale,
     clip: [cut.top - top, left + width - cut.right, top + width / ratio - cut.bottom, cut.left - left].map((v) => Math.max(0, v / scale)) as Flight["clip"],
-    src: link.querySelector("img")!.currentSrc,
   };
 }
 
@@ -76,7 +75,6 @@ export function Lightbox({ tiles, index, onIndex, frameOf, onDone }: Props) {
     if (lenis) lenis.stop();
     else root.style.overflow = "hidden";
     flight.current = measure(frameOf(index), figure.current!, tiles[index].width / tiles[index].height);
-    figure.current!.style.backgroundImage = `url("${flight.current.src}")`;
     if (reduce) p.jump(1);
     else {
       // Yeni ölçüyle ilk kare: değer aynı kaldığı için elle bildirilir
@@ -178,9 +176,11 @@ export function Lightbox({ tiles, index, onIndex, frameOf, onDone }: Props) {
             >
               <motion.div
                 ref={i === index ? figure : undefined}
+                // Büyük hali inene kadar panodaki küçük hali görünür: geçişte boş çerçeve kalmaz
                 className="relative w-[min(100vw-1.5rem,(100svh-72px-6rem)*var(--ratio))] origin-top-left overflow-clip bg-cover md:w-[min(100vw-8rem,(100svh-72px-6rem)*var(--ratio))]"
                 style={{
                   aspectRatio: `${tile.width} / ${tile.height}`,
+                  backgroundImage: `url("${frameOf(i).querySelector("img")!.currentSrc}")`,
                   ...({ "--ratio": tile.width / tile.height } as CSSProperties),
                   ...(i === index ? { transform, clipPath } : { transform: "none", clipPath: "none" }),
                 }}

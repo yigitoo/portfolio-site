@@ -10,6 +10,7 @@ import { NextLink } from "@/components/case/NextLink";
 import { groundOf, looks } from "@/components/case/look";
 import { Poster } from "@/components/case/Poster";
 import { FloodLink } from "@/components/core/Flood";
+import { Footer } from "@/components/core/Footer";
 import { moodboards } from "@/data/moodboards";
 import { bySlug, nextOf, projects } from "@/data/projects";
 
@@ -52,7 +53,7 @@ export default async function ProjectPage({ params }: Props) {
             </div>
           )}
           <Gallery project={project} />
-          <div className="gutter py-20 md:py-32">
+          <div className="gutter pt-20 md:pt-32">
             <FloodLink
               href="/projeler"
               color="var(--paper)"
@@ -62,6 +63,8 @@ export default async function ProjectPage({ params }: Props) {
               Tüm projeler
             </FloodLink>
           </div>
+          {/* Kâğıdın sonunda: sayfa sıradaki panoyla biter, logosu menünün altına kaymaz */}
+          <Footer current="/projeler" />
         </div>
       </div>
 

@@ -22,23 +22,25 @@ type Spot = {
   logo: string;
   /** Dururken logo yerine moodboard görseli görünür, imleç gelince logo açılır */
   image?: boolean;
+  /** Panodaki kaçıncı görsel: dik alanlar dik görsel ister, yoksa ilki */
+  tile?: number;
   /** Görselin geniş ekrandaki payı */
   share: number;
 };
 
 const spots: Record<Slug, Spot> = {
   leash: { area: "h-[74svh] md:col-span-7 md:h-[calc(100svh-72px)]", logo: "w-[min(46%,38svh)]", share: 58 },
-  aie: { area: "h-[80svh] md:col-span-5 md:row-span-2 md:h-auto", logo: "w-[52%]", image: true, share: 42 },
+  aie: { area: "h-[80svh] md:col-span-5 md:row-span-2 md:h-auto", logo: "w-[52%]", image: true, tile: 5, share: 42 },
   wbh: { area: "h-[56svh] md:col-span-7 md:h-[62svh]", logo: "w-[min(54%,70svh)]", share: 58 },
   axion: { area: "h-[64svh] md:col-span-7 md:h-[74svh]", logo: "w-[min(56%,70svh)]", image: true, share: 58 },
   feasm: { area: "h-[64svh] md:col-span-8 md:h-[74svh]", logo: "w-[min(56%,80svh)]", share: 67 },
-  giot: { area: "h-[80svh] md:col-span-4 md:row-span-2 md:h-auto", logo: "w-[58%]", image: true, share: 33 },
+  giot: { area: "h-[80svh] md:col-span-4 md:row-span-2 md:h-auto", logo: "w-[58%]", image: true, tile: 5, share: 33 },
   mentiqo: { area: "h-[56svh] md:col-span-8 md:h-[62svh]", logo: "w-[min(62%,90svh)]", share: 67 },
 };
 
 function Field({ project, priority }: { project: Project; priority: boolean }) {
-  const { area, logo, image, share } = spots[project.slug];
-  const cover = moodboards[project.slug]?.[0];
+  const { area, logo, image, share, tile = 0 } = spots[project.slug];
+  const cover = moodboards[project.slug]?.[tile];
 
   const logoOnTop = image && !!cover;
 
@@ -89,7 +91,7 @@ export default function ProjectsPage() {
         <div className="relative">
           <header className="gutter pt-16 pb-12 md:absolute md:top-0 md:left-0 md:flex md:h-[calc(100svh-72px)] md:w-5/12 md:flex-col md:justify-end md:pt-0 md:pr-8 md:pb-8">
             <h1 className="display text-[clamp(3.5rem,7.4vw,8.5rem)]">Projeler</h1>
-            <p className="mt-4 max-w-[30ch] text-lg text-pretty text-ink-2 md:mt-6 md:text-xl">Ürün, marka, web ve mobil. Her iş kendi rengiyle duruyor.</p>
+            <p className="mt-4 max-w-[30ch] text-lg text-pretty text-ink-2 md:mt-6 md:text-xl">Ürün, marka, web ve mobil.</p>
           </header>
           <IndexMotion className="grid md:grid-cols-12 md:[&>li:first-child]:col-start-6">
             {projects.map((p, i) => <Field key={p.slug} project={p} priority={i === 0} />)}

@@ -26,6 +26,8 @@ export function useSpectrum(root: RefObject<HTMLElement | null>) {
         setNavInk(LIGHT);
         const $ = (name: string) => gsap.utils.toArray<HTMLElement>(`[data-${name}]`, root.current);
         const [[title], [end], [track], [dot], [length]] = ["title", "end", "track", "dot", "length"].map($);
+        // Sondaki pano menünün altına ulaşınca (dar ekran) menü panonun yazı rengine geçer
+        ScrollTrigger.create({ trigger: length.nextElementSibling, start: "top 36px", end: "max", onEnter: () => setNavInk("var(--ink)"), onLeaveBack: () => setNavInk(LIGHT) });
         const details = $("detail");
         const words = $("word").map((word) => {
           const chars = SplitText.create(word.querySelector("[data-name]"), { type: "chars", aria: "none" }).chars;
