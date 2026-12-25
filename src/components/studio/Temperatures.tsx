@@ -26,9 +26,9 @@ export function Temperatures({ children }: { children: ReactNode }) {
         </div>
         <section className={`gutter ${s.room} ${s.cover}`} style={heat(0)}>
           <h1 data-title className={`display ${s.title}`}>
-            Fikirden sunucuya, hepsi aynı{" "}
+            Neler{" "}
             <span className="whitespace-nowrap">
-              masada
+              yapıyoruz
               <i data-end aria-hidden className={`${s.spark} ${s.end}`} />
             </span>
           </h1>
