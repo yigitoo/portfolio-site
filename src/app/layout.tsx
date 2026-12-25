@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   // "./" her sayfada o sayfanın kendi adresine çözülür
   alternates: { canonical: "./" },
   openGraph: { type: "website", locale: "tr_TR", siteName: site.brand, url: "./" },
-  twitter: { card: "summary_large_image", creator: "@yigito_dev" },
+  twitter: { card: "summary_large_image", site: "@yigito_dev", creator: "@yigito_dev" },
 };
 export const viewport: Viewport = { viewportFit: "cover", themeColor: palette.paper };
 
