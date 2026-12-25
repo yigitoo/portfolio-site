@@ -1,8 +1,11 @@
 import { useRef, type RefObject } from "react";
 import { navPoints, setNavInk } from "@/components/core/navInk";
 import { projects } from "@/data/projects";
+import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { circlePath, DOT_R, homeOnScreen } from "./glyphs";
+
+gsap.registerPlugin(MorphSVGPlugin);
 
 /** Kaydırma planı, svh cinsinden. Toplam = bölüm yüksekliği - 1 ekran (hero 100 + track 340 - 100). */
 const PLAN = { total: 340, wordsFrom: 72, wordsTo: 178, land: 190, tintFrom: 80, growFrom: 236, growTo: 338 };
@@ -151,8 +154,7 @@ function playIntro(homeNudge: SVGGElement, done: () => void) {
   tl.fromTo("[data-mark]", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, 0);
   const hit = fall(homeNudge, "[data-stem=home]", above, 0.6, 6, 0.3);
   tl.to("[data-warm]", { opacity: 1, duration: 0.3, ease: "sine.out" }, hit)
-    .to("[data-warm]", { opacity: 0, duration: 1.5, ease: "sine.inOut" }, hit + 0.3)
-    .fromTo("[data-rise]", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.08 }, hit - 0.15);
+    .to("[data-warm]", { opacity: 0, duration: 1.5, ease: "sine.inOut" }, hit + 0.3);
 
   const inputs = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
   const hurry = () => tl.timeScale(5);

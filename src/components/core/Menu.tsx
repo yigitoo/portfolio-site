@@ -238,7 +238,7 @@ export function Menu({ ref, circle, pathname, cross, lean, onLean, onClose, trav
           </div>
           <div className="flex items-center">
             <ThemeToggle className={toggle} />
-            <FloodLink href="/iletisim" color="var(--paper)" onClick={whenHere(pathname === "/iletisim", onClose)} className={clsx(pill, "border-transparent!")}>
+            <FloodLink href="/iletisim" onClick={whenHere(pathname === "/iletisim", onClose)} className={clsx(pill, "border-transparent!")}>
               {CONTACT_LABEL}
             </FloodLink>
           </div>
@@ -249,7 +249,6 @@ export function Menu({ ref, circle, pathname, cross, lean, onLean, onClose, trav
               <li key={href}>
                 <FloodLink
                   href={href}
-                  color="var(--paper)"
                   aria-current={currentOf(pathname, href)}
                   onPointerEnter={hover(null, href)}
                   onPointerLeave={leave}
@@ -271,6 +270,7 @@ export function Menu({ ref, circle, pathname, cross, lean, onLean, onClose, trav
                   <FloodLink
                     href={href}
                     color={p.color}
+                    ink={p.ink}
                     aria-current={currentOf(pathname, href)}
                     onPointerEnter={hover(p, href)}
                     onPointerLeave={leave}

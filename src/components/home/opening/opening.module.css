@@ -77,6 +77,13 @@
   .edge { display: none; }
 }
 
-/* İlk açılış: işaretler ve metin ilk boyamadan itibaren gizli. JS gelmezse 4 sn sonra kendiliğinden görünür. */
+/* Metin ve düğmeler betiği beklemez: noktalar düşerken yerlerine otururlar */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.8s 0.1s var(--ease-out) backwards; }
+  .rise + .rise { animation-delay: 0.18s; }
+}
+@keyframes rise { from { transform: translateY(1.25rem); opacity: 0; } }
+
+/* İlk açılış: işaretler ilk boyamadan itibaren gizli. JS gelmezse 4 sn sonra kendiliğinden görünür. */
 :global(html[data-intro]) .introHidden { opacity: 0; animation: show 1ms 4s forwards; }
 @keyframes show { to { opacity: 1; } }

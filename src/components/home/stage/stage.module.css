@@ -35,14 +35,11 @@
   height: 100%; padding: 6rem 8vw 2.5rem 0; margin-right: 100cqw;
 }
 .tile { position: relative; overflow: clip; aspect-ratio: var(--ratio); width: min(78vw, var(--room) * 0.48 * var(--ratio)); }
-.tile:only-child { width: min(78vw, var(--room) * var(--ratio)); }
-.words { align-self: start; margin-block: auto; width: 78vw; font-size: clamp(2rem, min(4.6vw, 8svh), 4.5rem); }
 .landing { position: absolute; inset: 0 0 0 auto; width: 100cqw; }
 
 @media (min-width: 48rem) {
   .board { flex-direction: row; align-items: end; justify-content: start; gap: 2vw; }
-  .tile, .tile:only-child { width: min(46vw, var(--room) * var(--ratio)); }
-  .words { width: 56vw; }
+  .tile { width: min(46vw, var(--room) * var(--ratio)); }
   .tile + .tile { width: min(24vw, var(--room) * 0.62 * var(--ratio)); }
 }
 

@@ -1,8 +1,11 @@
 "use client";
 import { useId, useImperativeHandle, useRef } from "react";
 import { bySlug } from "@/data/projects";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { gsap } from "@/lib/gsap";
 import type { SceneProps } from "./types";
+
+gsap.registerPlugin(DrawSVGPlugin);
 
 // Özgün çizim: public/logos/aie.svg
 const A =

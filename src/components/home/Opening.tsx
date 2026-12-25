@@ -1,6 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { projects } from "@/data/projects";
+import { pages } from "@/data/site";
 import { center, homeDot } from "./opening/glyphs";
 import { Hero } from "./opening/Hero";
 import { Manifesto } from "./opening/Manifesto";
@@ -25,6 +26,14 @@ export function Opening() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: introScript }}
       />
+      {/* Betiksiz açılamayan menünün yerine; öteki sayfalarda alt bilgi aynı işi görür */}
+      <noscript>
+        <ul className="gutter absolute inset-x-0 top-[72px] z-1 flex flex-wrap gap-x-6 font-semibold lg:hidden">
+          {pages.map(({ label, href }) => (
+            <li key={href}><a href={href} className="flex h-11 items-center underline underline-offset-4">{label}</a></li>
+          ))}
+        </ul>
+      </noscript>
       <Hero />
       <Manifesto />
       <div aria-hidden className={s.edge} style={{ background: projects[0].color }} />

@@ -5,6 +5,7 @@ import { services } from "@/data/site";
 import s from "./craft/craft.module.css";
 import { FIRST, HOLE, LENGTH } from "./craft/schedule";
 import { useCraftMotion } from "./craft/useCraftMotion";
+import { TAIL } from "./stage/schedule";
 
 /** Beş alan, beş dev kelime ve tek çizim: odaktaki satır genişler, çizimin parçaları onun sahnesini kurar. */
 export function Craft() {
@@ -17,7 +18,7 @@ export function Craft() {
       id="neler-yapiyorum"
       aria-labelledby="craft-title"
       className={s.section}
-      style={{ "--hole": HOLE, "--first": FIRST, "--length": LENGTH, "--rows": services.length } as CSSProperties}
+      style={{ "--hole": HOLE, "--tail": TAIL * 100, "--first": FIRST, "--length": LENGTH, "--rows": services.length } as CSSProperties}
     >
       <div className={`${s.panel} gutter`}>
         <h2 id="craft-title" className={s.title}>

@@ -19,7 +19,7 @@
 
 .rail { position: relative; padding: 0 var(--gutter); background: #2e0d66; }
 .names { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid rgb(243 238 246 / 0.4); }
-.jump { display: inline-flex; align-items: center; min-height: 3.5rem; font-size: clamp(1rem, 1.5vw, 1.5rem); font-weight: 650; letter-spacing: -0.02em; text-decoration: underline transparent 0.08em; text-underline-offset: 0.25em; transition: text-decoration-color 200ms; }
+.jump { display: flex; align-items: center; min-height: 3.5rem; font-size: clamp(1rem, 1.5vw, 1.5rem); font-weight: 650; letter-spacing: -0.02em; text-decoration: underline transparent 0.08em; text-underline-offset: 0.25em; transition: text-decoration-color 200ms; }
 .jump:hover { text-decoration-color: currentColor; }
 
 @media (min-width: 768px) {

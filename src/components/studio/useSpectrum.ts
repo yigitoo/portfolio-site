@@ -1,8 +1,11 @@
 import { useRef, type RefObject } from "react";
 import { setNavInk } from "@/components/core/navInk";
 import { getLenis } from "@/components/core/SmoothScroll";
-import { gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
+import { SplitText } from "gsap/SplitText";
+import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { LIGHT, temperatures } from "./fields";
+
+gsap.registerPlugin(SplitText);
 
 /** Bir hizmetin süresi 1 birim. Değişim bu payda biter, kalanında ekran durur ve okunur. */
 const CHANGE = 0.5;
@@ -26,8 +29,9 @@ export function useSpectrum(root: RefObject<HTMLElement | null>) {
         setNavInk(LIGHT);
         const $ = (name: string) => gsap.utils.toArray<HTMLElement>(`[data-${name}]`, root.current);
         const [[title], [end], [track], [dot], [length]] = ["title", "end", "track", "dot", "length"].map($);
-        // Sondaki pano menünün altına ulaşınca (dar ekran) menü panonun yazı rengine geçer
-        ScrollTrigger.create({ trigger: length.nextElementSibling, start: "top 36px", end: "max", onEnter: () => setNavInk("var(--ink)"), onLeaveBack: () => setNavInk(LIGHT) });
+        // Sondaki pano menünün altına ulaşınca menü kâğıt zeminine döner. Geniş ekranda hiç ulaşmaz, bu yüzden yerine bakılır.
+        const tint = () => setNavInk(length.nextElementSibling!.getBoundingClientRect().top <= 36 ? null : LIGHT);
+        ScrollTrigger.create({ start: 0, end: "max", onUpdate: tint, onRefresh: tint });
         const details = $("detail");
         const words = $("word").map((word) => {
           const chars = SplitText.create(word.querySelector("[data-name]"), { type: "chars", aria: "none" }).chars;
@@ -80,6 +84,8 @@ export function useSpectrum(root: RefObject<HTMLElement | null>) {
         gsap
           .timeline({ scrollTrigger: { trigger: root.current, start: distance(0.42), end: distance(1), scrub: true, invalidateOnRefresh: true } })
           .fromTo(dot, { y: gap("y") }, { y: 0, ease: "power2.in", duration: 0.5 }, 0)
+          // Cümlenin sonunda noktalama kadardır, cetvelde kendi boyunu alır
+          .fromTo(dot, { scale: () => end.offsetWidth / dot.offsetWidth }, { scale: 1, duration: 0.5 }, 0)
           .fromTo(dot, { x: gap("x") }, { x: 0, ease: "power2.inOut", duration: 0.52 }, 0.48);
 
         // Dışarıdan "/hizmetler#web" ile gelen doğrudan o hizmette açılır

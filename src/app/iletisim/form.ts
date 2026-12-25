@@ -19,7 +19,7 @@ export function check({ name, email, topic, message }: Fields): Errors {
   if (!email) errors.email = "E-posta adresini yaz, yanıtı oraya göndereceğiz.";
   else if (email.length > LIMITS.email || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(email)) errors.email = "Bu adres eksik görünüyor. Örnek: ad@site.com";
   if (topic && !topics.includes(topic)) errors.topic = "Listeden bir konu seç.";
-  if (message.length < 10) errors.message = "Bir iki cümleyle ne yapmak istediğini anlat.";
+  if (message.length < 10) errors.message = "Bir cümleyle ne yapmak istediğini anlat.";
   else if (message.length > LIMITS.message) errors.message = "Mesaj en fazla 4000 karakter olabilir.";
   return errors;
 }

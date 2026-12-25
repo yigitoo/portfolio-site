@@ -13,7 +13,7 @@ export default function ContactPage() {
   return (
     <main>
       <Invitation />
-      <NextPage href="/projeler" title="Projeler" line="Yazmadan önce yaptıklarımıza bakmak istersen." color="var(--paper-2)" ink="var(--ink)" flood="var(--paper)" />
+      <NextPage href="/projeler" title="Projeler" line="Yazmadan önce yaptıklarımıza bakmak istersen." color="var(--paper-2)" ink="var(--ink)" flood="var(--veil)" />
       <div className="relative">
         <Footer current="/iletisim" />
       </div>

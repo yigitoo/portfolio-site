@@ -7,7 +7,8 @@ export type Project = {
   line: string;
   /** Kapsam: yalnızca kullanıcının verdiği ya da kamuya açık kaynaklı bilgiler */
   scope: string[];
-  role?: string;
+  /** Yiğit Gümüş'ün rolü */
+  role: string;
   /** Künye: ortak işlerde adı geçen kişiler, herkese açık rolleriyle */
   credits?: { name: string; role: string; href: string }[];
   body: string[];
@@ -39,7 +40,7 @@ export const projects: Project[] = [
     line: "Bağımsız oyun stüdyosu.",
     scope: ["Marka Kimliği", "Logo", "Website"],
     role: "Kurucu ortak",
-    body: ["İstanbul'dan çıkan bağımsız bir oyun stüdyosu. PENGBALL ve TILT App Store'da."],
+    body: ["İstanbul'dan çıkıyor. PENGBALL ve TILT App Store'da."],
     credits: [{ name: "Hüseyin Özdamar", role: "Kurucu", href: "https://nowon.wtf" }],
     color: "#0D1224",
     background: "radial-gradient(ellipse 62% 72% at 50% 44%, #1b2656 0%, #17214a 26%, #131b3c 55%, #101630 78%, #0d1224 100%)",
@@ -69,7 +70,7 @@ export const projects: Project[] = [
     line: "Axion Learn ile LGS'ye planlı hazırlık.",
     scope: ["Ürün", "Yazılım"],
     role: "Kurucu ortak",
-    body: ["LGS'ye hazırlık tek planda. Öğrenci çözdükçe plan yenileniyor, koç cevabı söylemiyor, doğru soruyu soruyor."],
+    body: ["Öğrenci çözdükçe plan yenileniyor, koç cevabı söylemiyor, doğru soruyu soruyor."],
     color: "#004AAD",
     ink: "#FFFCF7",
     url: "https://axion-learn.com",
@@ -80,7 +81,7 @@ export const projects: Project[] = [
     line: "Menüler, ödüller ve keşif tek akışta.",
     scope: ["Ürün Tasarımı", "UI/UX", "Marka Kimliği"],
     role: "Kurucu ortak",
-    body: ["Yeme içme mekânlarının menüsü, ödülü ve keşfi tek akışta."],
+    body: ["Yeme içme mekânlarını ve müşterilerini aynı uygulamada buluşturuyor."],
     color: "#EB0735",
     ink: "#FFFFFF",
     url: "https://feasm.com",

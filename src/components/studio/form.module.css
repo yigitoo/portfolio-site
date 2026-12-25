@@ -10,7 +10,7 @@
   min-height: 3.5rem;
   padding: 0.5rem 0;
   border: 0;
-  border-bottom: 2px solid rgb(243 238 246 / 0.6);
+  border-bottom: 2px solid #f3eef6;
   border-radius: 0;
   background: none;
   color: inherit;
@@ -20,10 +20,10 @@
   letter-spacing: -0.02em;
   line-height: 1.35;
   outline: none;
-  transition: border-color 200ms;
+  transition: border-color 200ms, box-shadow 200ms;
 }
 textarea.input { display: block; min-height: 7rem; max-height: 40svh; resize: none; field-sizing: content; }
-.input:hover { border-color: #f3eef6; }
+.input:hover { box-shadow: 0 2px 0 #f3eef6; }
 .input:focus { border-color: var(--heat-yellow); box-shadow: 0 2px 0 var(--heat-yellow); }
 .input[aria-invalid] { border-color: var(--heat-yellow); }
 .input:-webkit-autofill { -webkit-text-fill-color: #f3eef6; transition: background-color 99999s; }
@@ -34,7 +34,7 @@ textarea.input { display: block; min-height: 7rem; max-height: 40svh; resize: no
 .topics > div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .topics label { position: relative; }
 .topics input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.topics span { display: flex; align-items: center; height: 2.75rem; padding-inline: 1.15rem; border: 2px solid rgb(243 238 246 / 0.6); border-radius: 99px; font-weight: 600; transition: background-color 200ms, color 200ms, border-color 200ms; }
+.topics span { display: flex; align-items: center; height: 2.75rem; padding-inline: 1.15rem; border: 2px solid #f3eef6; border-radius: 99px; font-weight: 600; transition: background-color 200ms, color 200ms, box-shadow 200ms; }
 .topics input:checked + span { border-color: #f3eef6; background: #f3eef6; color: #200426; }
 .topics input:focus-visible + span { outline: 2px solid var(--heat-yellow); outline-offset: 3px; }
 
@@ -58,6 +58,6 @@ textarea.input { display: block; min-height: 7rem; max-height: 40svh; resize: no
 @media (hover: hover) {
   .submit:hover { background: var(--heat-yellow); }
   .submit:hover:not([data-pending]) svg { transform: translateX(0.25rem); }
-  .topics label:hover span { border-color: #f3eef6; }
+  .topics label:hover span { box-shadow: inset 0 0 0 1px #f3eef6; }
 }
 @media (min-width: 640px) { .pair { grid-template-columns: 1fr 1fr; column-gap: 2rem; } }

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { moodboards, type Tile } from "@/data/moodboards";
+import { moodboards } from "@/data/moodboards";
 import type { Project } from "@/data/projects";
 import css from "./stage.module.css";
 
@@ -13,16 +13,13 @@ export function copyMark(panel: HTMLElement) {
 }
 
 const ratio = (value: number) => ({ "--ratio": value }) as CSSProperties;
-const tilesOf = ({ slug, shots }: Project): Tile[] => (moodboards[slug] ?? shots ?? []).slice(0, 2);
-
-const firstSentence = (text: string) => text.match(/^.*?\.(?=\s|$)/)?.[0] ?? text;
 
 /**
- * Pano sola çekildikçe sağdan gelen açılış: önce projenin görselleri (yoksa ilk cümlesi), sonra proje sayfasının başı.
+ * Pano sola çekildikçe sağdan gelen açılış: önce projenin iki görseli, sonra proje sayfasının başı.
  * Zemini yoktur, panonunkinde yürür; logo, ad ve cümle components/case/Poster ile aynı yerdedir.
  */
 export function Sheet({ project }: { project: Project }) {
-  const tiles = tilesOf(project);
+  const tiles = moodboards[project.slug].slice(0, 2);
   return (
     <div data-pull data-sheet aria-hidden className={css.sheet}>
       <div className={css.board}>
@@ -31,8 +28,6 @@ export function Sheet({ project }: { project: Project }) {
             <Image src={src} alt="" fill sizes="(min-width: 768px) 46vw, 78vw" draggable={false} />
           </div>
         ))}
-        {/* Görseli olmayan proje yolda kendini anlatır */}
-        {tiles.length === 0 && <p className={`${css.words} display`}>{firstSentence(project.body[0])}</p>}
       </div>
       <div className={css.landing}>
         <div data-mark className="absolute inset-0 grid place-items-center pb-[8svh]" />

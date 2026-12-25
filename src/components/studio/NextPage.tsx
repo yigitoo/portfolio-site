@@ -27,7 +27,7 @@ export function NextPage({ href, title, line, color, ink, flood = color }: Props
 
   return (
     <div ref={root} className="relative">
-      <FloodLink href={href} color={flood} className={`gutter ${s.panel}`} style={{ backgroundColor: color, color: ink }}>
+      <FloodLink href={href} color={flood} ink={ink} className={`gutter ${s.panel}`} style={{ backgroundColor: color, color: ink }}>
         <span className={s.line}>{line}</span>
         <span className={`display ${s.title}`}>
           {title}

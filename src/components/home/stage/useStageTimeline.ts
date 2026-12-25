@@ -32,7 +32,7 @@ const contentOf = (section: RefObject<HTMLElement | null>) => section.current!.q
 const sizeOf = (section: RefObject<HTMLElement | null>) => `${contentOf(section).offsetWidth}x${contentOf(section).offsetHeight}`;
 
 export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes: RefObject<SceneHandle | null>[]) {
-  const jump = useRef<(i: number) => void>(() => {});
+  const jump = useRef<(i: number, keyboard?: boolean) => void>(() => {});
   const settle = useRef<(i: number) => void>(() => {});
   const resting = useRef<() => number>(() => -1);
   /** Son kurulumun ekran boyutu ve o boyutta gelinen an */
@@ -84,7 +84,7 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
         let shown = -1;
         let st: ScrollTrigger | undefined;
 
-        const tl = gsap.timeline({ paused: true, defaults: { ease: "none" }, onUpdate: () => render() });
+        const tl = gsap.timeline({ paused: true, defaults: { ease: "none" }, onUpdate: () => (render(), focusLink()) });
         floods.forEach((flood, i) => i && tl.fromTo(flood, { p: 0 }, { p: 1, duration: FLOOD }, floodAt(i - 1)));
         panels.forEach((panel, i) => {
           const enter = scenes[i].current?.enter();
@@ -136,17 +136,19 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
         function render() {
           if (!portals.length) return;
           if (sizeOf(section) === resume.current.size) resume.current.time = tl.time();
-          const radii = floods.map(({ p }, i) => (i ? radius(p, portals[i - 1].r, reach(portals[i - 1], box.w, box.h)) : 0));
-          const top = floods.findLastIndex((f, i) => i === 0 || f.p >= 1);
-          const next = floods[top + 1]?.p ?? 0;
+          // Son delik kaydırmanın gerisinde kalamaz: sahne yerinden kalktığında çoktan açılmış olmalı
+          const hole = st ? gsap.utils.clamp(0, 1, (st.progress - floodAt(LAST) / TOTAL) / (0.999 - floodAt(LAST) / TOTAL)) : 0;
+          const grown = floods.map(({ p }, i) => (i > LAST ? Math.max(p, hole) : p));
+          const radii = grown.map((p, i) => (i ? radius(p, portals[i - 1].r, reach(portals[i - 1], box.w, box.h)) : 0));
+          const top = grown.findLastIndex((p, i) => i === 0 || p >= 1);
+          const next = grown[top + 1] ?? 0;
 
           panels.forEach((panel, i) => {
             if (i === 0) return;
-            if (floods[i].p >= 1) panel.style.clipPath = "none";
+            if (grown[i] >= 1) panel.style.clipPath = "none";
             else clip(panel, portals[i - 1], radii[i]);
           });
-          const hole = floods[LAST + 1].p >= 1 ? "circle(0)" : radii[LAST + 1] > 0 ? ring(portals[LAST], radii[LAST + 1]) : "none";
-          frame.style.clipPath = hole;
+          frame.style.clipPath = grown[LAST + 1] >= 1 ? "circle(0)" : radii[LAST + 1] > 0 ? ring(portals[LAST], radii[LAST + 1]) : "none";
           wraps.forEach((w, i) => (w.style.visibility = i === top || (i === top + 1 && next > 0) ? "visible" : "hidden"));
 
           const from = portals[jumping.from];
@@ -157,7 +159,7 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
           /** Verilen noktada görünen pano; LAST + 1 sıradaki bölümdür */
           const groundAt = (t: Point) => {
             if (covers(from, coverR, t)) return jumping.to;
-            return floods.findLastIndex((f, k) => k === 0 || f.p >= 1 || covers(portals[k - 1], radii[k], t));
+            return grown.findLastIndex((p, k) => k === 0 || p >= 1 || covers(portals[k - 1], radii[k], t));
           };
           // Bölüm yapışana kadar menünün rengi açılışındır
           if (st && st.progress > 0) {
@@ -190,6 +192,7 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
         let travel: gsap.core.Tween | null = null;
         let leftFrom = 0;
         let arriving = false;
+        let waiting = -1;
 
         st = ScrollTrigger.create({
           trigger: root,
@@ -208,6 +211,7 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
             // Sıçramanın ardından logo acele etmeden toplanır
             self.getTween()?.timeScale(arriving ? 0.5 : 1);
             arriving = false;
+            if (self.progress * TOTAL > floodAt(LAST)) render();
           },
         });
 
@@ -224,9 +228,18 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
           cover.style.opacity = "1";
           render();
         };
+        /** Çizgiye klavyeyle basıldıysa pano yerine oturunca odak projenin bağlantısına geçer: sıradaki Tab geriye gitmez */
+        const focusLink = () => {
+          if (waiting < 0 || Math.abs(tl.time() - restAt(waiting)) > 0.3) return;
+          if (document.activeElement === buttons[waiting]) links[waiting].focus({ preventScroll: true });
+          waiting = -1;
+        };
+
         /** Komşu projeye kaydırarak, uzaktakine logodan doğan tek bir renkle gidilir: aradakiler parlayıp geçmez. */
-        jump.current = (to) => {
+        jump.current = (to, keyboard) => {
           if (travel?.isActive() || portals.length === 0) return;
+          waiting = keyboard ? to : -1;
+          focusLink();
           if (Math.abs(to - shown) <= 1) return scrollToTarget(`#${projects[to].slug}`);
           leftFrom = window.scrollY;
           gsap.killTweensOf(cover);
@@ -295,5 +308,5 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
     { scope: section, dependencies: [size], revertOnUpdate: true },
   );
 
-  return { jump: (i: number) => jump.current(i), settle: (i: number) => settle.current(i), resting };
+  return { jump: (i: number, keyboard?: boolean) => jump.current(i, keyboard), settle: (i: number) => settle.current(i), resting };
 }

@@ -23,7 +23,7 @@ bun run build
 - `src/components/scenes/`: her projenin logo sahnesi (`types.ts` içindeki sözleşmeye uyar)
 - `src/components/illustrations/`: hizmet çizimleri
 - `src/components/core/`: menü, alt bilgi, tema, kaydırma, renk taşmasıyla sayfa geçişi ve ısı alanı (`ThermalField.tsx`)
-- `public/moodboard/<slug>/`: konsept görseller. Yenisi eklenince gerçek ölçüsü ve alt metniyle `moodboards.ts` içine yazılır; ilk sıradaki proje listesinin kapağıdır
+- `public/moodboard/<slug>/`: konsept görseller. Yenisi eklenince gerçek ölçüsü, kısa adı ve alt metniyle `moodboards.ts` içine yazılır; ilk sıradaki proje listesinin kapağıdır
 - `scripts/name-glyphs.mjs`: adı harf gövdesi ve işaretlere ayırır
 
 İletişim formu SMTP ayarı ister (`src/app/iletisim/send.ts`). Ayar yoksa form hata gösterir.

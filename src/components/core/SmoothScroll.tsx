@@ -12,9 +12,10 @@ export const getLenis = () => lenis;
 export function scrollToTarget(target: string | number) {
   const el = typeof target === "string" ? document.querySelector(target) : null;
   if (!lenis) return el ? el.scrollIntoView() : window.scrollTo(0, Number(target) || 0);
-  const top = el ? el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop) : Number(target) - window.scrollY;
-  const screens = Math.abs(top) / innerHeight;
-  lenis.scrollTo(el instanceof HTMLElement ? el : Number(target), {
+  // Eleman değil sayı verilir: odak sayfayı az önce kaydırdıysa Lenis'in bildiği yer eskidir, elemanı ona göre yanlış hesaplar
+  const y = el ? el.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(el).scrollMarginTop) : Number(target);
+  const screens = Math.abs(y - window.scrollY) / innerHeight;
+  lenis.scrollTo(y, {
     duration: Math.min(4, 0.9 + 0.6 * screens),
     easing: (t) => (1 - Math.cos(Math.PI * t)) / 2,
   });

@@ -37,7 +37,6 @@ export function Contact() {
           <div data-actions className={s.actions}>
             <FloodLink
               href={site.contact}
-              color="#17021c"
               className="inline-flex h-14 shrink-0 items-center rounded-full bg-ink outline-ink! px-8 text-lg font-semibold whitespace-nowrap text-paper lg:h-16 lg:px-10 lg:text-xl transition-[background-color,color,transform] duration-200 hover:bg-dot hover:text-(--dot-ink) active:scale-[0.98]"
             >
               {CONTACT_LABEL}

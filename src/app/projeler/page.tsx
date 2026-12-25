@@ -40,13 +40,11 @@ const spots: Record<Slug, Spot> = {
 
 function Field({ project, priority }: { project: Project; priority: boolean }) {
   const { area, logo, image, share, tile = 0 } = spots[project.slug];
-  const cover = moodboards[project.slug]?.[tile];
-
-  const logoOnTop = image && !!cover;
+  const cover = moodboards[project.slug][tile];
 
   // Logo alttaysa zemini alanın kendisi verir: ad şeridiyle arasında ek yeri görünmez
   const mark = (
-    <div className="absolute inset-0 grid place-items-center" style={logoOnTop ? groundOf(project) : undefined}>
+    <div className="absolute inset-0 grid place-items-center" style={image ? groundOf(project) : undefined}>
       <div data-settle className="grid w-full place-items-center">
         <Mark
           project={project}
@@ -56,10 +54,10 @@ function Field({ project, priority }: { project: Project; priority: boolean }) {
       </div>
     </div>
   );
-  const photo = cover && (
+  const photo = (
     <Image src={cover.src} alt="" fill priority={priority} sizes={`(min-width: 768px) ${share}vw, 100vw`} className="object-cover" />
   );
-  const [base, other] = logoOnTop ? [photo, mark] : [mark, photo];
+  const [base, other] = image ? [photo, mark] : [mark, photo];
 
   return (
     <li className={clsx("relative", area)}>
@@ -67,6 +65,7 @@ function Field({ project, priority }: { project: Project; priority: boolean }) {
         <WorkField
           href={`/projeler/${project.slug}`}
           color={project.color}
+          ink={project.ink}
           aria-label={`${project.name}: ${project.line}`}
           className="absolute inset-0 block -outline-offset-8"
           style={{ outlineColor: project.ink }}

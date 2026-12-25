@@ -10,7 +10,7 @@ import type { SceneHandle, SceneProps } from "@/components/scenes/types";
 import { WbhScene } from "@/components/scenes/wbh";
 import { projects, type Slug } from "@/data/projects";
 import { ProjectCaption } from "./stage/ProjectCaption";
-import { restAt, TOTAL } from "./stage/schedule";
+import { restAt, TAIL, TOTAL } from "./stage/schedule";
 import { Sheet } from "./stage/Sheet";
 import css from "./stage/stage.module.css";
 import { useSwipe } from "./stage/useSwipe";
@@ -43,7 +43,7 @@ export function Stage() {
       id="projeler"
       aria-labelledby="projeler-baslik"
       className={css.section}
-      style={vars({ "--length": TOTAL, "--first": restAt(0) })}
+      style={vars({ "--length": TOTAL + TAIL, "--first": restAt(0) })}
     >
       <h2 id="projeler-baslik" className="sr-only">Projeler</h2>
       {projects.map((p, i) => (
@@ -69,7 +69,7 @@ export function Stage() {
           <ul className="gutter flex h-full flex-col items-end justify-center">
             {projects.map((p, i) => (
               <li key={p.slug}>
-                <button type="button" aria-label={p.name} onClick={() => jump(i)} className="group pointer-events-auto flex size-11 cursor-pointer items-center justify-end">
+                <button type="button" aria-label={p.name} onClick={(e) => jump(i, e.detail === 0)} className="group pointer-events-auto flex size-11 cursor-pointer items-center justify-end">
                   <span data-tick className="block h-9 w-0.5 transition-[background-color] duration-200">
                     <span className="block size-full origin-right bg-inherit transition-transform duration-200 ease-(--ease-out) group-hover:scale-x-[2.5]" />
                   </span>

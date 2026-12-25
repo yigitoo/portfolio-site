@@ -14,6 +14,7 @@ const CONTACT = "/iletisim";
 const inline = pages.filter(({ href }) => href !== CONTACT);
 const link =
   "relative flex h-11 items-center font-semibold after:absolute after:inset-x-0 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-(--ease-out) hover:after:scale-x-100 aria-[current]:after:scale-x-100";
+const NEEDS_JS = "[@media(scripting:none)]:hidden";
 const toTop = () => scrollToTarget(0);
 
 /** Sabit üst şerit. Renkli panoların üstündeki yazı rengi navInk.ts içindeki setNavInk ile verilir. */
@@ -90,10 +91,10 @@ export function Nav() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50">
-        {/* Kâğıt zeminli bölümlerde yazılar şeridin altından geçerken adla çakışmaz */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-paper from-75% to-transparent transition-opacity duration-200 [[data-panel-ink]_&]:opacity-0" />
+        {/* Kâğıt zeminli bölümlerde yazılar şeridin altından geçerken adla çakışmaz. Renkli zemin gelince beklemeden kalkar: üstünde koyu şerit kalmasın. */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-paper from-75% to-transparent transition-opacity duration-200 [:is([data-nav-ink],[data-flood-ink])_&]:opacity-0 [:is([data-nav-ink],[data-flood-ink])_&]:duration-0" />
         <nav aria-label="Ana menü" className={clsx(bar, "relative")}>
-          <div className="flex items-center text-(--nav-ink-start,var(--ink)) transition-colors duration-200">
+          <div className="flex items-center text-(--flood-ink-start,var(--nav-ink-start,var(--ink))) transition-colors duration-200">
             <button
               ref={trigger}
               type="button"
@@ -104,7 +105,7 @@ export function Nav() {
               aria-haspopup="dialog"
               aria-expanded={open}
               aria-controls={open ? "site-menusu" : undefined}
-              className={burger}
+              className={clsx(burger, NEEDS_JS)}
             >
               <Lines cross={cross} lean={lean} />
             </button>
@@ -112,19 +113,19 @@ export function Nav() {
               yigito
             </a>
           </div>
-          <div className="flex items-center text-(--nav-ink-end,var(--ink)) transition-colors duration-200">
+          <div className="flex items-center text-(--flood-ink-end,var(--nav-ink-end,var(--ink))) transition-colors duration-200">
             {/* navInk.ts "middle" ucunu da verirse bağlantılar kendi yerlerine göre renk değiştirir, yoksa sağ uçla birlikte */}
-            <ul className="mr-5 hidden items-center gap-7 text-(--nav-ink-middle,var(--nav-ink-end,var(--ink))) transition-colors duration-200 lg:flex">
+            <ul className="mr-5 hidden items-center gap-7 text-(--flood-ink-middle,var(--nav-ink-middle,var(--nav-ink-end,var(--ink)))) transition-colors duration-200 lg:flex">
               {inline.map(({ label, href }) => (
                 <li key={href}>
-                  <FloodLink href={href} color="var(--paper)" aria-current={currentOf(pathname, href)} onClick={whenHere(pathname === href, toTop)} className={link}>
+                  <FloodLink href={href} aria-current={currentOf(pathname, href)} onClick={whenHere(pathname === href, toTop)} className={link}>
                     {label}
                   </FloodLink>
                 </li>
               ))}
             </ul>
-            <ThemeToggle className={toggle} />
-            <FloodLink href={CONTACT} color="var(--paper)" aria-current={currentOf(pathname, CONTACT)} onClick={whenHere(pathname === CONTACT, toTop)} className={pill}>
+            <ThemeToggle className={clsx(toggle, NEEDS_JS)} />
+            <FloodLink href={CONTACT} aria-current={currentOf(pathname, CONTACT)} onClick={whenHere(pathname === CONTACT, toTop)} className={pill}>
               {CONTACT_LABEL}
             </FloodLink>
           </div>

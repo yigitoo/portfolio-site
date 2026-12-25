@@ -2,7 +2,7 @@
 import { ArrowLeft, ArrowRight, X } from "@phosphor-icons/react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from "motion/react";
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { getLenis } from "@/components/core/SmoothScroll";
 import type { Tile } from "@/data/moodboards";
 
@@ -32,6 +32,20 @@ function measure(link: HTMLElement, figure: HTMLElement, ratio: number): Flight 
   };
 }
 
+/** İki parmakla yakınlaştırılmış mı: öyleyken parmak görselde gezinir, sıradakine geçirmez */
+function usePinched() {
+  const [pinched, setPinched] = useState(false);
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!view) return;
+    const read = () => setPinched(view.scale > 1.01);
+    read();
+    view.addEventListener("resize", read);
+    return () => view.removeEventListener("resize", read);
+  }, []);
+  return pinched;
+}
+
 type Props = {
   tiles: Tile[];
   index: number;
@@ -40,7 +54,7 @@ type Props = {
   onDone: () => void;
 };
 
-const round = "flex size-12 cursor-pointer items-center justify-center rounded-full border border-current/40 transition-[border-color,transform,opacity] duration-200 hover:border-current active:scale-95 disabled:cursor-default disabled:opacity-30 disabled:hover:border-current/40";
+const round = "flex size-12 cursor-pointer items-center justify-center rounded-full border border-current/40 transition-[border-color,transform,opacity] duration-200 hover:border-current active:scale-95 aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:border-current/40";
 
 export function Lightbox({ tiles, index, onIndex, frameOf, onDone }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -49,10 +63,12 @@ export function Lightbox({ tiles, index, onIndex, frameOf, onDone }: Props) {
   const closing = useRef(false);
   const dragged = useRef(false);
   const reduce = useReducedMotion();
+  const zoomed = usePinched();
   /** 0 panodaki yer, 1 büyük hali */
   const p = useMotionValue(0);
   const track = useMotionValue(-index * innerWidth);
   const last = tiles.length - 1;
+  // Uçtaki düğme disabled olmaz: odağı kaybeder, ok tuşları susardı
 
   const transform = useTransform(p, (v) => {
     const f = flight.current;
@@ -145,19 +161,22 @@ export function Lightbox({ tiles, index, onIndex, frameOf, onDone }: Props) {
     <dialog
       ref={dialog}
       aria-label="Moodboard görseli"
+      // Durdurulmuş Lenis bütün dokunuşları yutar, yakınlaştırmayı da
+      data-lenis-prevent-touch
       onKeyDown={onKey}
       onCancel={(e) => {
         e.preventDefault();
         close();
       }}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-0 text-ink backdrop:bg-transparent"
+      className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-0 text-ink backdrop:bg-transparent ${zoomed ? "" : "touch-pinch-zoom"}`}
     >
       <motion.div className="absolute inset-0 bg-paper" style={{ opacity: p }} />
 
       <motion.div
-        className="absolute inset-0 cursor-grab active:cursor-grabbing"
+        // Motion buraya yalnızca pan-y yazar, iki parmakla yakınlaştırma için ezilir
+        className={`absolute inset-0 ${zoomed ? "[touch-action:auto]!" : "cursor-grab touch-pinch-zoom! active:cursor-grabbing"}`}
         style={{ x: track }}
-        drag="x"
+        drag={zoomed ? false : "x"}
         dragConstraints={{ left: -last * innerWidth, right: 0 }}
         dragElastic={0.12}
         dragMomentum={false}
@@ -170,14 +189,14 @@ export function Lightbox({ tiles, index, onIndex, frameOf, onDone }: Props) {
             <div
               key={tile.src}
               aria-hidden={i !== index}
-              className="absolute inset-y-0 grid w-full place-items-center pt-[72px] pb-24"
+              className="absolute inset-y-0 grid w-full place-items-center pt-[72px] pb-24 [@media(max-height:500px)]:py-3"
               style={{ left: `${i * 100}%` }}
               onClick={(e) => e.target === e.currentTarget && !dragged.current && close()}
             >
               <motion.div
                 ref={i === index ? figure : undefined}
                 // Büyük hali inene kadar panodaki küçük hali görünür: geçişte boş çerçeve kalmaz
-                className="relative w-[min(100vw-1.5rem,(100svh-72px-6rem)*var(--ratio))] origin-top-left overflow-clip bg-cover md:w-[min(100vw-8rem,(100svh-72px-6rem)*var(--ratio))]"
+                className="relative w-[min(100vw-1.5rem,(100svh-72px-6rem)*var(--ratio))] origin-top-left overflow-clip bg-cover md:w-[min(100vw-8rem,(100svh-72px-6rem)*var(--ratio))] [@media(max-height:500px)]:w-[min(100vw-10rem,(100svh-1.5rem)*var(--ratio))]"
                 style={{
                   aspectRatio: `${tile.width} / ${tile.height}`,
                   backgroundImage: `url("${frameOf(i).querySelector("img")!.currentSrc}")`,
@@ -197,13 +216,14 @@ export function Lightbox({ tiles, index, onIndex, frameOf, onDone }: Props) {
           <X aria-hidden weight="bold" className="size-5" />
         </button>
         <div className="gutter pointer-events-none absolute inset-x-0 bottom-[max(1.5rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-6">
-          <p aria-live="polite" className="line-clamp-2 max-w-[60ch] text-base leading-snug text-pretty text-ink-2">{tiles[index].alt}</p>
+          <p aria-hidden className="text-base leading-snug text-ink-2 [@media(max-height:500px)]:invisible">{tiles[index].title}</p>
+          <p aria-live="polite" className="sr-only">{tiles[index].alt}</p>
           {last > 0 && (
-            <div className="pointer-events-auto flex shrink-0 gap-2">
-              <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Önceki görsel" className={round}>
+            <div className="pointer-events-auto flex shrink-0 gap-2 [@media(max-height:500px)]:flex-col">
+              <button type="button" onClick={() => go(-1)} aria-disabled={index === 0} aria-label="Önceki görsel" className={round}>
                 <ArrowLeft aria-hidden weight="bold" className="size-5" />
               </button>
-              <button type="button" onClick={() => go(1)} disabled={index === last} aria-label="Sonraki görsel" className={round}>
+              <button type="button" onClick={() => go(1)} aria-disabled={index === last} aria-label="Sonraki görsel" className={round}>
                 <ArrowRight aria-hidden weight="bold" className="size-5" />
               </button>
             </div>

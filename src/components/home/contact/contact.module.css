@@ -32,7 +32,7 @@
 
 .actions { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: 1.5rem; }
 .links { display: flex; flex-direction: column; font-size: 1.75rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.2; }
-.link { display: inline-flex; align-items: center; gap: 0.2em; min-height: 2.75rem; transition: color 200ms var(--ease-out); }
+.link { display: inline-flex; align-items: center; gap: 0.2em; min-width: 2.75rem; min-height: 2.75rem; transition: color 200ms var(--ease-out); }
 .arrow { width: 0.7em; height: 0.7em; transition: transform 200ms var(--ease-out); }
 @media (hover: hover) {
   .links:hover .link:not(:hover) { color: var(--ink-2); }

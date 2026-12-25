@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { FloodLink } from "@/components/core/Flood";
+import { site } from "@/data/site";
 import glyphs from "@/lib/name-glyphs.json";
 
-export const metadata: Metadata = { title: "Sayfa bulunamadı" };
+// Adresi olmayan sayfa: iç yolu (/_not-found) asıl adres diye bildirilmesin
+export const metadata: Metadata = {
+  title: "Sayfa bulunamadı",
+  alternates: { canonical: null },
+  openGraph: { type: "website", locale: "tr_TR", siteName: site.brand },
+};
 
 const letter = glyphs[0].letters[1];
 
@@ -50,7 +56,6 @@ export default function NotFound() {
         <FloodLink
           data-return
           href="/"
-          color="var(--paper)"
           className="mt-8 inline-flex h-12 items-center rounded-full bg-ink px-6 font-semibold whitespace-nowrap text-paper outline-ink! transition-[background-color,color,transform] duration-200 hover:bg-dot hover:text-(--dot-ink) active:scale-[0.98]"
         >
           Ana sayfaya dön

@@ -13,3 +13,5 @@ export const floodAt = (i: number) => enterAt(i) + ENTER + HOLD;
 /** Projenin dinlendiği an: bağlantılar ve çizgiler buraya iner */
 export const restAt = (i: number) => enterAt(i) + ENTER + HOLD * 0.35;
 export const TOTAL = floodAt(projects.length - 1) + FLOOD;
+/** Delik tamamen açıldıktan sonra sahne bu kadar daha yapışık kalır: parmakla savrulurken alt kenarı görünmez */
+export const TAIL = 0.2;

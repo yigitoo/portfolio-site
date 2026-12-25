@@ -1,7 +1,10 @@
 import type { RefObject } from "react";
+import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { circlePath, DOT_R, homeDot, homeOnScreen } from "../opening/glyphs";
 import { nudgeMarks } from "./nudgeMarks";
+
+gsap.registerPlugin(MorphSVGPlugin);
 
 /** Sabit panelin zaman planı (yüzde). LAND sonrası küçük bir yankı, ardından tamamen durağan bir pay var. */
 const PLAN = { leave: 9, land: 77, total: 100 };

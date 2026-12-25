@@ -17,10 +17,10 @@ export function Hero() {
       </h1>
 
       <div data-leave className={s.below}>
-        <p data-rise className={`${s.introHidden} ${s.intro}`}>
+        <p className={`${s.rise} ${s.intro}`}>
           {site.intro}
         </p>
-        <div data-rise className={`${s.introHidden} flex shrink-0 flex-wrap gap-2 md:gap-3`}>
+        <div className={`${s.rise} flex shrink-0 flex-wrap gap-2 md:gap-3`}>
           <a
             href="#projeler"
             onClick={(e) => {

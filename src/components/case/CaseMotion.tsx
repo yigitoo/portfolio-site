@@ -25,20 +25,6 @@ export function CaseMotion({ ink, nextInk, children }: { ink: string; nextInk: s
           scrollTrigger: { trigger: paper, start: "top bottom", end: "top top", scrub: true },
         });
 
-        // Zemin, kâğıdın üstünde beliren bir noktadan büyür
-        all("bloom").forEach((el) => {
-          const at = () => ({ x: innerWidth * 0.06, y: innerHeight * 0.2 });
-          const full = () => Math.hypot(el.offsetWidth - at().x, el.offsetHeight - at().y) + 4;
-          const circle = (r: number) => `circle(${r}px at ${at().x}px ${at().y}px)`;
-          // Alçak zeminler ekrana tamamen girdiğinde, yüksekler üst kenara yaklaştığında tamamlanır
-          const end = () => `top ${Math.max(20, 100 - (el.offsetHeight / innerHeight) * 100)}%`;
-          gsap
-            .timeline({ scrollTrigger: { trigger: el, start: "top 82%", end, scrub: 0.5, invalidateOnRefresh: true } })
-            .fromTo(el, { clipPath: () => circle(0) }, { clipPath: () => circle(full()), duration: 1, ease: "power2.in" }, 0)
-            // Nokta önce düz proje rengidir; içerik zemin açıldıkça görünür
-            .fromTo(el.firstElementChild, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "none" }, 0.4);
-        });
-
         all("unroll").forEach((el) => {
           gsap.fromTo(
             el,

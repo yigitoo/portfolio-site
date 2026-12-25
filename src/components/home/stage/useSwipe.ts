@@ -256,7 +256,8 @@ export function useSwipe(section: RefObject<HTMLElement | null>, resting: RefObj
     e.preventDefault();
     if (travel.current(i)) return;
     const b = e.currentTarget.getBoundingClientRect();
-    flood(`/projeler/${projects[i].slug}`, projects[i].color, { x: b.x + b.width / 2, y: b.y + b.height / 2 });
+    const { slug, color, ink } = projects[i];
+    flood(`/projeler/${slug}`, { color, ink, at: { x: b.x + b.width / 2, y: b.y + b.height / 2 } });
   };
   const prefetch = (i: number) => router.prefetch(`/projeler/${projects[i].slug}`);
   return { open, prefetch };

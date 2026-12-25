@@ -1,7 +1,10 @@
 "use client";
 import { useId, useImperativeHandle, useRef } from "react";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { gsap, REDUCED } from "@/lib/gsap";
 import type { SceneProps } from "./types";
+
+gsap.registerPlugin(DrawSVGPlugin);
 
 // Kaynak: public/logos/wbh.svg
 const W = "M0 0.4L101.1 0.4L141.8 138.4L188.4 0L271.9 0L318.6 138.3L359.3 0.4L458.8 0.4L364.3 290.3L280.1 290.3L229.4 147.1L178.6 290.3L94.4 290.3Z";

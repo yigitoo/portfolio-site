@@ -64,24 +64,31 @@ export function ThermalField({ className, range = [0.1, 0.82], live, dim = 0.92 
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
     if (!gl) return;
 
-    const program = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
-      const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const corner = gl.getAttribLocation(program, "p");
-    gl.enableVertexAttribArray(corner);
-    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-    const u = (name: string) => gl.getUniformLocation(program, name);
-    const uniforms = { size: u("size"), time: u("time"), touch: u("touch"), range: u("range") };
-    gl.uniform1f(u("dim"), dim);
+    let uniforms: Record<"size" | "time" | "touch" | "range", WebGLUniformLocation | null>;
+    // Bağlam geri geldiğinde her şey yeniden kurulur
+    const setup = () => {
+      const program = gl.createProgram();
+      for (const [type, source] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+        const shader = gl.createShader(type)!;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const corner = gl.getAttribLocation(program, "p");
+      gl.enableVertexAttribArray(corner);
+      gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+      const u = (name: string) => gl.getUniformLocation(program, name);
+      uniforms = { size: u("size"), time: u("time"), touch: u("touch"), range: u("range") };
+      gl.uniform1f(u("dim"), dim);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      return true;
+    };
+    if (!setup()) return;
 
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const touch = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, warmth: 0, target: 0 };
@@ -111,7 +118,7 @@ export function ThermalField({ className, range = [0.1, 0.82], live, dim = 0.92 
     };
     const sync = () => {
       cancelAnimationFrame(frame);
-      if (!visible || document.hidden) return;
+      if (!visible || document.hidden || gl.isContextLost()) return;
       if (still.matches) return draw();
       last = performance.now();
       frame = requestAnimationFrame(tick);
@@ -141,6 +148,15 @@ export function ThermalField({ className, range = [0.1, 0.82], live, dim = 0.92 
     };
     const cool = (e: PointerEvent) => e.pointerType !== "mouse" && (touch.target = 0);
 
+    // Tarayıcı bağlamı geri alabilir (bellek darlığı, uyku). preventDefault olmadan geri vermez.
+    const lost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(frame);
+    };
+    const restored = () => setup() && sync();
+
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
     resize.observe(canvas);
     seen.observe(canvas);
     still.addEventListener("change", sync);
@@ -150,6 +166,8 @@ export function ThermalField({ className, range = [0.1, 0.82], live, dim = 0.92 
     window.addEventListener("pointercancel", cool);
     return () => {
       cancelAnimationFrame(frame);
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
       resize.disconnect();
       seen.disconnect();
       still.removeEventListener("change", sync);

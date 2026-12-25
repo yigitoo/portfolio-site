@@ -63,7 +63,7 @@ export function Moodboard({ tiles, name }: { tiles: Tile[]; name: string }) {
                       src={tile.src}
                       alt=""
                       fill
-                      sizes={`(min-width: 768px) ${Math.ceil(wide.boxes[i].w * 1.1)}vw, ${Math.ceil(small.boxes[i].w * 1.1)}vw`}
+                      sizes={`(min-width: 768px) ${Math.ceil(wide.boxes[i].w * 1.1)}vw, ${Math.ceil(small.boxes[i].w)}vw`}
                       className="object-cover"
                     />
                   </div>
@@ -73,7 +73,7 @@ export function Moodboard({ tiles, name }: { tiles: Tile[]; name: string }) {
           ))}
         </ul>
       </div>
-      <p className="gutter pt-3 text-base text-ink-2">Moodboard, konsept görseller.</p>
+      <p className="gutter pt-3 text-base text-ink-2">Bu görseller konsept çalışmasıdır.</p>
 
       {open !== null && (
         <Lightbox

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* z-index ölçeği: içerik 0-9, stage 10, nav 50, tema 60, flood (geçiş) 90 */
+/* z-index ölçeği: içerik 0-9, stage 10, geçiş perdesi 45, nav 50, açık menü 55, menüden geçişte perde 90 */
 
 /* Palet termal portreden gelir (public/yigito/portre.webp): soğuk mürdümden kızgın kırmızıya */
 @property --dot { syntax: "<color>"; inherits: true; initial-value: #ff1700; }
@@ -19,6 +19,8 @@
   --ink: #f3eef6;
   --ink-2: #b9a9c4;
   --line: rgb(243 238 246 / 0.18);
+  /* Sayfalar arası geçiş perdesi: kâğıttan ayrılır, --ink üstünde okunur */
+  --veil: #4b1a8f;
   /* Gezen noktanın rengi: Heat.tsx sayfa ilerledikçe kırmızıdan camgöbeğine kaydırır. --heat-deep açık temanın koyu tonlarıdır. */
   --heat: var(--heat-red);
   --heat-deep: var(--heat-red);
@@ -36,6 +38,7 @@
   --ink: #200426;
   --ink-2: #5f4a69;
   --line: rgb(32 4 38 / 0.16);
+  --veil: #bda6ec;
 }
 
 @theme inline {

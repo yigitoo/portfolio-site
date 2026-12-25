@@ -16,4 +16,5 @@
 }
 @media (max-height: 500px) {
   .panel { padding-top: 2.5rem; }
+  .title { font-size: 18svh; }
 }

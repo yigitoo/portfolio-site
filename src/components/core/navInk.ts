@@ -10,19 +10,25 @@ export const navPoints = (width: number): [Side, { x: number; y: number }][] => 
   ["end", { x: width - 140, y: 36 }],
 ];
 
+/** Kök elemana "--ad-yer" değişkenlerini yazar, en az biri varken data-ad özniteliğini tutar */
+const inkLayer = (name: string) => (color: string | null, side?: Side) => {
+  const root = document.documentElement;
+  for (const s of side ? [side] : SIDES) {
+    const key = `--${name}-${s}`;
+    if (root.style.getPropertyValue(key) === (color ?? "")) continue;
+    if (color) root.style.setProperty(key, color);
+    else root.style.removeProperty(key);
+  }
+  const on = SIDES.some((s) => root.style.getPropertyValue(`--${name}-${s}`));
+  if (on !== root.hasAttribute(`data-${name}`)) root.toggleAttribute(`data-${name}`, on);
+};
+
 /**
  * Menünün yazı rengi. Renkli bir pano üst şeridin altına girince o panonun ink değeri verilir;
  * null sayfanın kendi rengine ve kâğıt zeminine döner. Renk ekranı bir noktadan ya da kenardan kaplarken
  * her yer ayrı ayrı verilebilir. Her karede çağrılabilir.
  */
-export function setNavInk(color: string | null, side?: Side) {
-  const root = document.documentElement;
-  for (const s of side ? [side] : SIDES) {
-    const name = `--nav-ink-${s}`;
-    if (root.style.getPropertyValue(name) === (color ?? "")) continue;
-    if (color) root.style.setProperty(name, color);
-    else root.style.removeProperty(name);
-  }
-  const onPanel = SIDES.some((s) => root.style.getPropertyValue(`--nav-ink-${s}`));
-  if (onPanel !== root.hasAttribute("data-panel-ink")) root.toggleAttribute("data-panel-ink", onPanel);
-}
+export const setNavInk = inkLayer("nav-ink");
+
+/** Geçiş perdesi menünün altından geçerken yazının rengi. Sayfaların verdiği rengin üstünde durur, kalkınca o geri gelir. */
+export const setFloodInk = inkLayer("flood-ink");

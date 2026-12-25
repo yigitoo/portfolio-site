@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import clsx from "clsx";
 import type { Project } from "@/data/projects";
+import { site } from "@/data/site";
 
 function Out({ href, name, label, solid }: { href: string; name: string; label: string; solid?: boolean }) {
   return (
@@ -39,27 +40,23 @@ export function Facts({ project }: { project: Project }) {
               <dd key={item} className="text-xl leading-snug font-semibold first-of-type:mt-1.5">{item}</dd>
             ))}
           </div>
-          {project.role && (
-            <div>
-              <dt className="text-ink-2">Rol</dt>
-              <dd className="mt-1.5 text-xl leading-snug font-semibold text-pretty">{project.role}</dd>
-            </div>
-          )}
-          {project.credits && (
-            <div>
-              <dt className="text-ink-2">Künye</dt>
-              {project.credits.map(({ name, role, href }) => (
-                <dd key={name}>
-                  <a href={href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1.5 text-xl leading-snug font-semibold underline decoration-current/40 decoration-2 underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-current">
-                    {name}
-                    <ArrowUpRight aria-hidden weight="bold" className="size-4" />
-                    <span className="sr-only"> (yeni sekmede açılır)</span>
-                  </a>
-                  <span className="block text-ink-2">{role}</span>
-                </dd>
-              ))}
-            </div>
-          )}
+          <div>
+            <dt className="text-ink-2">Künye</dt>
+            <dd className="mt-1.5">
+              <span className="block text-xl leading-snug font-semibold">{site.name}</span>
+              <span className="block text-ink-2">{project.role}</span>
+            </dd>
+            {project.credits?.map(({ name, role, href }) => (
+              <dd key={name} className="mt-3">
+                <a href={href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1.5 text-xl leading-snug font-semibold underline decoration-current/40 decoration-2 underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-current">
+                  {name}
+                  <ArrowUpRight aria-hidden weight="bold" className="size-4" />
+                  <span className="sr-only"> (yeni sekmede açılır)</span>
+                </a>
+                <span className="block text-ink-2">{role}</span>
+              </dd>
+            ))}
+          </div>
         </dl>
         {(project.url || project.giot) && (
           <div className="flex flex-wrap gap-3">

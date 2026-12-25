@@ -13,7 +13,7 @@ export default function ServicesPage() {
   return (
     <main>
       <Temperatures>
-        <NextPage href="/iletisim" title="İletişim" line="Hangisine ihtiyacın olduğunu bilmiyorsan da olur. Anlat, birlikte bulalım." color="var(--paper-2)" ink="var(--ink)" flood="var(--paper)" />
+        <NextPage href="/iletisim" title="İletişim" line="Hangisine ihtiyacın olduğunu bilmiyorsan da olur. Anlat, birlikte bulalım." color="var(--paper-2)" ink="var(--ink)" flood="var(--veil)" />
         <Footer current="/hizmetler" />
       </Temperatures>
     </main>
