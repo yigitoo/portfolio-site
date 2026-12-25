@@ -31,12 +31,12 @@ type Spot = {
 const spots: Record<Slug, Spot> = {
   leash: { area: "h-[74svh] md:col-span-7 md:h-[calc(100svh-72px)]", logo: "w-[min(46%,38svh)]", share: 58 },
   aie: { area: "h-[80svh] md:col-span-5 md:row-span-2 md:h-auto", logo: "w-[52%]", image: true, tile: 5, share: 42 },
-  wbh: { area: "h-[56svh] md:col-span-7 md:h-[62svh]", logo: "w-[min(54%,70svh)]", share: 58 },
-  axion: { area: "h-[64svh] md:col-span-7 md:h-[74svh]", logo: "w-[min(56%,70svh)]", image: true, share: 58 },
-  akis: { area: "h-[64svh] md:col-span-12 md:h-[80svh]", logo: "w-[min(56%,100svh)]", share: 100 },
-  feasm: { area: "h-[64svh] md:col-span-8 md:h-[74svh]", logo: "w-[min(56%,80svh)]", share: 67 },
-  giot: { area: "h-[80svh] md:col-span-4 md:row-span-2 md:h-auto", logo: "w-[58%]", image: true, tile: 5, share: 33 },
-  mentiqo: { area: "h-[56svh] md:col-span-8 md:h-[62svh]", logo: "w-[min(62%,90svh)]", share: 67 },
+  giot: { area: "h-[56svh] md:col-span-7 md:h-[74svh]", logo: "w-[min(54%,70svh)]", image: true, share: 58 },
+  axion: { area: "h-[64svh] md:col-span-7 md:h-[62svh]", logo: "w-[min(34%,34svh)]", share: 58 },
+  wbh: { area: "h-[56svh] md:col-span-8 md:h-[74svh]", logo: "w-[min(54%,80svh)]", share: 67 },
+  feasm: { area: "h-[80svh] md:col-span-4 md:col-start-9 md:row-[4/span_2] md:h-auto", logo: "w-[62%]", image: true, tile: 5, share: 33 },
+  akis: { area: "h-[56svh] md:col-span-8 md:h-[62svh]", logo: "w-[min(58%,84svh)]", share: 67 },
+  mentiqo: { area: "h-[64svh] md:col-span-12 md:h-[80svh]", logo: "w-[min(62%,110svh)]", share: 100 },
 };
 
 function Field({ project, priority }: { project: Project; priority: boolean }) {

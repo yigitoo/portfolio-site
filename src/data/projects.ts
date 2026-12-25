@@ -23,6 +23,10 @@ export type Project = {
   shots?: { src: string; alt: string; width: number; height: number }[];
 };
 
+/**
+ * Sıra anasayfadaki geçişlerin renk ritmidir: sıcakla soğuk, açıkla koyu değişir. Yeni pano bir öncekinin logosundan
+ * doğduğu için rengi hem o zeminden hem de o logodan ayrılmalı (beyaz logodan beyaz pano çıkmaz).
+ */
 export const projects: Project[] = [
   {
     slug: "leash",
@@ -48,6 +52,29 @@ export const projects: Project[] = [
     giot: "https://giot.wtf/brandy/portfolio/aie",
   },
   {
+    slug: "giot",
+    name: "GIOT",
+    line: "Ürün ve tasarım stüdyosu.",
+    scope: ["Marka Kimliği", "Website", "Görsel Sistem"],
+    role: "Kurucu ortak",
+    body: ["Oyun, uygulama ve marka, tek çatı altında."],
+    credits: [{ name: "Hüseyin Özdamar", role: "Kurucu", href: "https://nowon.wtf" }],
+    color: "#FFFFFF",
+    ink: "#101215",
+    url: "https://giot.wtf",
+  },
+  {
+    slug: "axion",
+    name: "Axion",
+    line: "Axion Learn ile LGS'ye planlı hazırlık.",
+    scope: ["Ürün", "Yazılım"],
+    role: "Kurucu ortak",
+    body: ["Öğrenci çözdükçe plan yenileniyor, koç cevabı söylemiyor, doğru soruyu soruyor."],
+    color: "#004AAD",
+    ink: "#FFFCF7",
+    url: "https://axion-learn.com",
+  },
+  {
     slug: "wbh",
     name: "We Bang Hard",
     line: "Teknoloji ve girişim topluluğu.",
@@ -65,28 +92,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "axion",
-    name: "Axion",
-    line: "Axion Learn ile LGS'ye planlı hazırlık.",
-    scope: ["Ürün", "Yazılım"],
-    role: "Kurucu ortak",
-    body: ["Öğrenci çözdükçe plan yenileniyor, koç cevabı söylemiyor, doğru soruyu soruyor."],
-    color: "#004AAD",
-    ink: "#FFFCF7",
-    url: "https://axion-learn.com",
-  },
-  {
-    slug: "akis",
-    name: "Akış",
-    line: "Markalarla içerik üreticilerini buluşturan platform.",
-    scope: ["Ürün", "Yazılım", "Website"],
-    role: "Kurucu ortak",
-    body: ["Markalar doğru içerik üreticisini bulur, iş birliği ilk mesajdan ödemeye tek yerde yürür.", "Şu an erken erişimde."],
-    color: "#000000",
-    ink: "#FFFFFF",
-    url: "https://useakis.com",
-  },
-  {
     slug: "feasm",
     name: "Feasm",
     line: "Menüler, ödüller ve keşif tek akışta.",
@@ -101,16 +106,15 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "giot",
-    name: "GIOT",
-    line: "Ürün ve tasarım stüdyosu.",
-    scope: ["Marka Kimliği", "Website", "Görsel Sistem"],
+    slug: "akis",
+    name: "Akış",
+    line: "Markalarla içerik üreticilerini buluşturan platform.",
+    scope: ["Ürün", "Yazılım", "Website"],
     role: "Kurucu ortak",
-    body: ["Oyun, uygulama ve marka, tek çatı altında."],
-    credits: [{ name: "Hüseyin Özdamar", role: "Kurucu", href: "https://nowon.wtf" }],
-    color: "#FFFFFF",
-    ink: "#101215",
-    url: "https://giot.wtf",
+    body: ["Markalar doğru içerik üreticisini bulur, iş birliği ilk mesajdan ödemeye tek yerde yürür.", "Şu an erken erişimde."],
+    color: "#000000",
+    ink: "#FFFFFF",
+    url: "https://useakis.com",
   },
   {
     slug: "mentiqo",

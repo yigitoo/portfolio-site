@@ -11,7 +11,7 @@ type Point = { x: number; y: number };
 type Circle = Point & { r: number };
 const LAST = projects.length - 1;
 /** Girişin bu anından sonra pano yazısıyla birlikte okunur, yana çekilebilir */
-const READY = 0.6;
+const READY = 0.48;
 /** Taşmanın bu kadarında renk yalnızca logonun içindeki daireyi doldurur */
 const FILL = 0.16;
 /** Sahne kaydırmanın bu kadar gerisinde kalırsa (çapa, sayfa sonu tuşu) aradaki projeler oynatılmaz */
@@ -92,12 +92,12 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
 
           const lines = panel.querySelectorAll("[data-line]");
           const cta = panel.querySelector("[data-cta]");
-          const text = enterAt(i) + (i ? OVERLAP - 0.06 : 0.2);
-          const leave = floodAt(i) + 0.24;
-          tl.fromTo(lines, { y: 0, yPercent: 125 }, { y: 0, yPercent: 0, duration: 0.34, stagger: 0.05, ease: "power3.out" }, text)
-            .fromTo(cta, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, text + 0.1)
-            .fromTo(lines, { y: 0, yPercent: 0 }, { y: 0, yPercent: -125, duration: 0.26, stagger: 0.03, ease: "power2.in", immediateRender: false }, leave)
-            .fromTo(cta, { y: 0, opacity: 1 }, { y: -16, opacity: 0, duration: 0.2, ease: "power1.in", immediateRender: false }, leave)
+          const text = enterAt(i) + (i ? OVERLAP - 0.06 : 0.14);
+          const leave = floodAt(i) + 0.17;
+          tl.fromTo(lines, { y: 0, yPercent: 125 }, { y: 0, yPercent: 0, duration: 0.27, stagger: 0.04, ease: "power3.out" }, text)
+            .fromTo(cta, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, ease: "power2.out" }, text + 0.08)
+            .fromTo(lines, { y: 0, yPercent: 0 }, { y: 0, yPercent: -125, duration: 0.2, stagger: 0.03, ease: "power2.in", immediateRender: false }, leave)
+            .fromTo(cta, { y: 0, opacity: 1 }, { y: -16, opacity: 0, duration: 0.16, ease: "power1.in", immediateRender: false }, leave)
             .fromTo(wraps[i], { scale: 1 }, { scale: 1.06, duration: FLOOD, ease: "sine.in" }, floodAt(i));
         });
 
@@ -198,7 +198,7 @@ export function useStageTimeline(section: RefObject<HTMLElement | null>, scenes:
           trigger: root,
           start: "top top",
           end: () => `+=${TOTAL * unit()}`,
-          scrub: 0.5,
+          scrub: 0.35,
           animation: tl,
           onRefresh: (self) => {
             st = self;
