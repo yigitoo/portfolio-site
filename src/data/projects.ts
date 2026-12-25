@@ -29,7 +29,7 @@ export const projects: Project[] = [
     name: "Leash",
     line: "Köpek sahipleri için sosyal yürüyüş uygulaması.",
     scope: ["Ürün", "Yazılım", "Mobil"],
-    role: "Takım lideri",
+    role: "Kurucu ortak",
     body: ["Yürüyüşü sosyalleştiren bir uygulama. Köpeğin yolu biliyor, sen yeni insanlarla tanışıyorsun.", "Şu an geliştiriliyor."],
     color: "#FF4F2E",
     ink: "#101215",
