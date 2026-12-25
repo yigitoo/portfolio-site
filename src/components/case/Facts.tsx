@@ -45,6 +45,21 @@ export function Facts({ project }: { project: Project }) {
               <dd className="mt-1.5 text-xl leading-snug font-semibold text-pretty">{project.role}</dd>
             </div>
           )}
+          {project.credits && (
+            <div>
+              <dt className="text-ink-2">Künye</dt>
+              {project.credits.map(({ name, role, href }) => (
+                <dd key={name}>
+                  <a href={href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1.5 text-xl leading-snug font-semibold underline decoration-current/40 decoration-2 underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-current">
+                    {name}
+                    <ArrowUpRight aria-hidden weight="bold" className="size-4" />
+                    <span className="sr-only"> (yeni sekmede açılır)</span>
+                  </a>
+                  <span className="block text-ink-2">{role}</span>
+                </dd>
+              ))}
+            </div>
+          )}
         </dl>
         {(project.url || project.giot) && (
           <div className="flex flex-wrap gap-3">

@@ -1,0 +1,8 @@
+/* Renkler parçaya aittir, sahneden sahneye değişmez. Yerleştiren yer --fig-* ile ezebilir. */
+.figure { display: block; overflow: visible; }
+.plate { fill: var(--fig-plate, light-dark(#d5cae4, #35105f)); }
+.blue { fill: var(--fig-blue, #2b39f2); }
+.warm { fill: var(--fig-warm, #ff5a1f); }
+.soft { fill: var(--fig-soft, light-dark(#a68cc6, #8a5cc4)); }
+.stem, .bar, .chip { fill: var(--fig-ink, var(--ink)); }
+.dot { fill: var(--fig-dot, var(--dot)); }

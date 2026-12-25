@@ -58,7 +58,7 @@ export function Moodboard({ tiles, name }: { tiles: Tile[]; name: string }) {
                 className="group relative block size-full cursor-zoom-in overflow-clip outline-none"
               >
                 <div className="absolute inset-0" style={{ opacity: open === i ? 0 : 1 }}>
-                  <div data-glide="3.5" data-tile-image className="absolute inset-x-0 -inset-y-[5%]">
+                  <div data-glide={tile.whole ? undefined : "3.5"} data-tile-image className={tile.whole ? "absolute inset-0" : "absolute inset-x-0 -inset-y-[5%]"}>
                     <Image
                       src={tile.src}
                       alt=""

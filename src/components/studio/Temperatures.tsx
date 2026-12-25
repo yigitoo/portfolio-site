@@ -1,6 +1,8 @@
 "use client";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { ThermalField } from "@/components/core/ThermalField";
+import { Illustration } from "@/components/illustrations/Illustration";
+import { useFigureStory } from "@/components/illustrations/useFigureStory";
 import { services } from "@/data/site";
 import { temperatures } from "./fields";
 import s from "./temperatures.module.css";
@@ -12,7 +14,9 @@ const heat = (i: number) => ({ "--still": temperatures[i].still, "--spark": temp
 /** Beş hizmet, tek ısı alanı: kaydırdıkça mürdümden turuncuya ısınır. Sıradaki sayfanın panosu (children) duran sahnenin üstüne gelir. */
 export function Temperatures({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
+  const length = useRef<HTMLDivElement>(null);
   const { range, jump } = useSpectrum(root);
+  useFigureStory(root, () => length.current!.offsetHeight / (services.length + 0.4));
 
   return (
     <div ref={root} className={s.root}>
@@ -63,10 +67,14 @@ export function Temperatures({ children }: { children: ReactNode }) {
                 ))}
               </ul>
             </div>
+            <Illustration scene={i} className={s.still} />
           </section>
         ))}
+        <div data-live className={s.live}>
+          <Illustration scene={0} />
+        </div>
       </div>
-      <div data-length aria-hidden className={s.length} />
+      <div ref={length} data-length aria-hidden className={s.length} />
       <div className="relative">{children}</div>
     </div>
   );

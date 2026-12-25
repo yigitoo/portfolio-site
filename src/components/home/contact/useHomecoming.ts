@@ -28,6 +28,9 @@ export function useHomecoming(scope: RefObject<HTMLElement | null>) {
           { y: 0, ease: "sine.out", scrollTrigger: { trigger: root, start: "top bottom", end: "top top", scrub: true } },
         );
 
+        // Isı alanı bölümle birlikte yükselir
+        gsap.from("[data-glow]", { autoAlpha: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 60%", end: "top -40%", scrub: true } });
+
         const story = gsap.timeline({
           defaults: { ease: "none" },
           onUpdate: () => {

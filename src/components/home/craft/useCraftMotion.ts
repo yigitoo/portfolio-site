@@ -1,7 +1,9 @@
 import type { RefObject } from "react";
 import { scrollToTarget } from "@/components/core/SmoothScroll";
+import { createFigure } from "@/components/illustrations/figure";
+import { SIZE } from "@/components/illustrations/scenes";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
-import { FIRST, HOLE, LENGTH, MOVE, REST } from "./schedule";
+import { FIRST, HOLE, LAST, LENGTH, MOVE, REST } from "./schedule";
 
 // craft.module.css içindeki koşullarla aynı kalmalı
 const LIVE = `(scripting: enabled) and ${MOTION_OK}`;
@@ -9,13 +11,9 @@ const POINTER = "(min-width: 640px) and (orientation: landscape) and (hover: hov
 /** İmleç bu kadar piksel oynamadan satır değişmez */
 const NUDGE = 10;
 const CORNER = 72;
-const SAMPLES = [0, 0.2, 0.4, 0.6, 0.8, 1];
-
-const clamp01 = gsap.utils.clamp(0, 1);
 
 type Weights = Record<number, number>;
 type Point = { x: number; y: number };
-type Spot = { xs: number[]; y: number };
 
 export function useCraftMotion(scope: RefObject<HTMLElement | null>) {
   useGSAP(
@@ -31,64 +29,52 @@ export function useCraftMotion(scope: RefObject<HTMLElement | null>) {
 }
 
 /**
- * Tek durum: satır açıklıkları. Toplamları hep 1 kaldığı için yükseklik değişmez ve
- * nokta, kelime sonlarının ağırlıklı ortasında kesintisiz yol alır.
+ * Tek durum: satır açıklıkları. Toplamları hep 1 kaldığı için yükseklik değişmez,
+ * çizim de aynı ağırlıklarla bir sahneden ötekine kesintisiz geçer. Nokta çizimin parçasıdır ama ondan ayrılabilsin diye ayrı bir elemandır.
  */
 function createBoard(root: HTMLElement) {
   const rows = gsap.utils.toArray<HTMLElement>("[data-row]", root);
   const words = gsap.utils.toArray<HTMLElement>("[data-word]", root);
   const dot = root.querySelector<HTMLElement>("[data-craft-dot]")!;
-  const stack = dot.parentElement!;
+  const stack = root.querySelector<HTMLElement>("[data-stack]")!;
+  const svg = root.querySelector<SVGSVGElement>("[data-live] [data-figure]")!;
+  const figure = createFigure(svg);
   const open: number[] = rows.map((_, i) => (i ? 0 : 1));
-  const state = { leave: 0 };
+  // gather: parçalar toplandı mı, run: nokta katları dolaştı mı, leave: nokta iletişime vardı mı
+  const state = { gather: 0, run: 0, leave: 0 };
   let way: Way | null = null;
-  let spots: Spot[] = [];
-  let room = 0;
-  let size = 0;
+  let size = 1;
+  let frame = { x: 0, y: 0, unit: 0 };
+
+  const spot = ({ x, y, r }: { x: number; y: number; r: number }): Placed => ({
+    x: frame.x + x * frame.unit - size / 2,
+    y: frame.y + y * frame.unit - size / 2,
+    scale: (2 * r * frame.unit) / size,
+  });
+  const weights = () => [open[0] * (1 - state.gather), open[0] * state.gather, ...open.slice(1)];
 
   const draw = () => {
-    if (!spots.length) return;
     let above = 0;
-    let x = 0;
-    let y = 0;
-    const ends: { x: number; y: number }[] = [];
     rows.forEach((row, i) => {
-      const o = open[i];
-      row.style.setProperty("--open", o.toFixed(4));
+      row.style.setProperty("--open", open[i].toFixed(4));
       row.style.setProperty("--above", above.toFixed(4));
-      const end = { x: gsap.utils.interpolate(spots[i].xs, o), y: spots[i].y + above * room };
-      ends.push(end);
-      x += open[i] * end.x;
-      y += open[i] * end.y;
-      above += o;
+      above += open[i];
     });
-    // Nokta bir kelimenin hizasından geçerken harflerin üstüne binmez, ucundan dolaşır
-    const straight = x;
-    for (const end of ends) {
-      const dy = (y - end.y) / (size * 5.9);
-      const near = clamp01(dy < 0 ? (1 + dy) / 0.25 : (0.45 - dy) / 0.25);
-      x = Math.max(x, straight + (end.x - straight) * near);
-    }
-    const out = state.leave && way ? way(state.leave) : { x, y, scale: 1 };
+    const at = figure(weights(), state.run);
+    const out = state.leave && way ? way(state.leave) : spot(at);
     dot.style.transform = `translate(${out.x}px, ${out.y}px) scale(${out.scale})`;
     // Yerine vardığında iletişimin noktasının tam altındadır: görünmeden sözü ona bırakır
     dot.style.opacity = state.leave < 1 ? "1" : "0";
   };
 
-  /** Kelime sonlarını birkaç genişlikte ölçer; kaydırırken bir daha düzen okunmaz. */
   const measure = () => {
     const box = stack.getBoundingClientRect();
+    const art = svg.getBoundingClientRect();
     size = dot.offsetWidth;
-    room = parseFloat(getComputedStyle(stack).height) - rows.length * rows[0].offsetHeight;
-    rows.forEach((row) => row.style.setProperty("--above", "0"));
-    const ends = rows.map((row) => row.querySelector("[data-end]")!);
-    const xs = SAMPLES.map((o) => {
-      rows.forEach((row) => row.style.setProperty("--open", String(o)));
-      return ends.map((end) => end.getBoundingClientRect().left - box.left + size * 0.5);
-    });
-    spots = ends.map((end, i) => ({ xs: xs.map((s) => s[i]), y: end.getBoundingClientRect().bottom - box.top - size }));
-    const last = spots.at(-1)!;
-    way = wayToContact(stack, { x: last.xs.at(-1)!, y: last.y }, size);
+    // Çizim, elemanın kutusunda oranını koruyarak ortalanır
+    const side = Math.min(art.width, art.height);
+    frame = { x: art.left - box.left + (art.width - side) / 2, y: art.top - box.top + (art.height - side) / 2, unit: side / SIZE };
+    way = wayToContact(stack, spot(figure([0, 0, 0, 0, 0, 1], 1)), size);
     draw();
   };
 
@@ -97,13 +83,14 @@ function createBoard(root: HTMLElement) {
   return { rows, words, open, state, draw, measure };
 }
 
-type Way = (progress: number) => Point & { scale: number };
+type Placed = Point & { scale: number };
+type Way = (progress: number) => Placed;
 
 /**
- * Son satırdan iletişim cümlesinin noktasına giden yol, liste koordinatlarında. Yazıların üstünden geçmez:
- * boş şeritten sağa, satır sonlarının dışından aşağı. İletişimin kendi noktası üstte durduğundan onun altında kaybolur.
+ * Son sahneden iletişim cümlesinin noktasına giden yol, liste koordinatlarında. Yazıların üstünden geçmez:
+ * çizimden aşağı iner, boş şeritten cümlenin dışına, oradan sonuna. İletişimin kendi noktası üstte durduğundan onun altında kaybolur.
  */
-function wayToContact(stack: HTMLElement, from: Point, size: number): Way | null {
+function wayToContact(stack: HTMLElement, from: Placed, size: number): Way | null {
   const contact = document.querySelector<HTMLElement>("#iletisim [data-panel]");
   const invite = contact?.querySelector("[data-invite]");
   const period = contact?.querySelector("[data-period]")?.getBoundingClientRect();
@@ -122,20 +109,16 @@ function wayToContact(stack: HTMLElement, from: Point, size: number): Way | null
     text.selectNodeContents(el);
     return [...text.getClientRects()];
   };
-  const detail = stack.querySelector("[data-row]:last-of-type [data-detail]")!;
-  const beside = detail.getBoundingClientRect().top - box.top < a.y;
   const above = linesOf(invite).filter((line) => line.bottom < period.bottom);
-  // Ayrıntı kelimenin altındaysa şerit onun da dışından geçer
-  if (!beside) above.push(...linesOf(detail.querySelector("p")!));
-  const edge = Math.min(Math.max(period.right, ...above.map((line) => line.right)) - box.left + size * 1.5, panel.offsetWidth - box.left - r - 4);
+  const edge = Math.min(Math.max(period.right, ...above.map((line) => line.right)) - box.left + period.width * 1.5, panel.offsetWidth - box.left - period.width / 2 - 4);
   const lane = (box.height + invite.getBoundingClientRect().top + shift) / 2;
 
   const route = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  route.setAttribute("d", rounded([a, ...(beside ? [{ x: a.x, y: lane }, { x: edge, y: lane }] : [{ x: edge, y: a.y }]), { x: edge, y: b.y }, b]));
+  route.setAttribute("d", rounded([a, { x: a.x, y: lane }, { x: edge, y: lane }, { x: edge, y: b.y }, b]));
   const length = route.getTotalLength();
   return (t) => {
     const p = route.getPointAtLength(length * t);
-    return { x: p.x - r, y: p.y - r, scale: 1 + (period.width / size - 1) * t };
+    return { x: p.x - r, y: p.y - r, scale: from.scale + (period.width / size - from.scale) * t };
   };
 }
 
@@ -197,9 +180,13 @@ function drive(root: HTMLElement, pointer: boolean) {
     const at = HOLE + FIRST + (i - 1) * (MOVE + REST);
     story.to(scrolled, only(i, rows.length), at).addLabel(`row${i}`, at + MOVE + REST / 2);
   });
+  // Delik açılırken parçalar dağınıktır, tam açıldığında ilk forma oturmuş olurlar
+  story.to(state, { gather: 1, duration: HOLE * 0.72 }, HOLE * 0.34);
+  // Son sahnede nokta katları dolaşır, en alttakinden çıkar
+  story.to(state, { run: 1, duration: LAST + REST * 0.4 }, LENGTH - LAST - REST * 0.4);
   story.set({}, {}, LENGTH);
 
-  // Panel yukarı çıkarken nokta kelimeden ayrılır, iletişim cümlesinin sonuna konar
+  // Panel yukarı çıkarken nokta çizimden ayrılır, iletişim cümlesinin sonuna konar
   gsap.to(state, { leave: 1, ease: "sine.inOut", onUpdate: draw, scrollTrigger: { trigger: root, start: "bottom bottom", end: "bottom top", scrub: true } });
 
   const goTo = (i: number) => scrollToTarget(story.scrollTrigger!.labelToScroll(`row${i}`));

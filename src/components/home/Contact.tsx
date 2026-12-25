@@ -2,6 +2,7 @@
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { useRef } from "react";
 import { FloodLink } from "@/components/core/Flood";
+import { ThermalField } from "@/components/core/ThermalField";
 import { CONTACT_LABEL, site } from "@/data/site";
 import { BackToTop } from "./contact/BackToTop";
 import s from "./contact/contact.module.css";
@@ -9,6 +10,8 @@ import { useHomecoming } from "./contact/useHomecoming";
 import { center, circlePath, homeDot } from "./opening/glyphs";
 import { Name } from "./opening/Name";
 
+/** Alanın yalnızca soğuk yarısı: camgöbeği gelen nokta üstünde kaybolmaz */
+const COOL: [number, number] = [0.04, 0.5];
 const home = center(homeDot.box);
 
 /** Final: davet cümlesinin noktası cümleden ayrılır ve isimdeki i'nin üstüne, evine döner. */
@@ -19,6 +22,9 @@ export function Contact() {
   return (
     <section ref={root} id="iletisim" className={s.track}>
       <div data-panel className={`${s.panel} gutter`}>
+        <div data-glow aria-hidden className={s.glow}>
+          <ThermalField range={COOL} />
+        </div>
         <div className={s.top}>
           <h2 data-invite className={`display ${s.invite}`}>
             Aklındaki işi{" "}
@@ -52,7 +58,7 @@ export function Contact() {
 
         <Name className={s.name} />
 
-        <footer className="mt-3 flex items-center justify-between text-base text-ink-2 md:mt-4">
+        <footer className="mt-3 flex items-center justify-between text-base md:mt-4">
           <p suppressHydrationWarning>
             {site.name}, {new Date().getFullYear()}
           </p>
