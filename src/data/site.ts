@@ -15,7 +15,7 @@ export const site = {
   links: [
     { label: "GitHub", href: "https://github.com/yigitoo" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/-yigitgumus/" },
-    { label: "X", href: "https://x.com/yigitgumus_" },
+    { label: "X", href: "https://x.com/yigito_dev" },
   ],
 } as const;
 
